@@ -1,0 +1,49 @@
+# The Xcode project is made from this file: xcodegen generate
+name: Dozelock
+options:
+  bundleIdPrefix: com.matveiloginov
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+# Debug and Release are for your own Mac. Store is what goes to the App Store: it needs a provisioning
+# profile, which is also what opens the data protection keychain to it.
+configs: { Debug: debug, Release: release, Store: release }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    ARCHS: arm64
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Dozelock:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+      - Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.matveiloginov.dozelock
+        PRODUCT_NAME: Dozelock
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "2"
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: YES
+        COMBINE_HIDPI_IMAGES: YES
+        CODE_SIGN_ENTITLEMENTS: Dozelock.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+        Store:
+          CODE_SIGN_ENTITLEMENTS: Dozelock-Store.entitlements
+          CODE_SIGN_STYLE: Automatic
+          CODE_SIGN_IDENTITY: Apple Development
+schemes:
+  Dozelock:
+    build: { targets: { Dozelock: all } }
+    run: { config: Debug, commandLineArguments: { "--demo": true } }
+    archive: { config: Store }

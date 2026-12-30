@@ -53,6 +53,11 @@ private struct Card: View {
             }
             switch model.screen {
             case .scanning: ScanView(model: model).transition(.blurReplace)
+            case .locked: LockedView(model: model).transition(.blurReplace)
+            case .moving: MovingView(model: model).transition(.blurReplace)
+            case .shortcut: ShortcutView(model: model).transition(.blurReplace)
+            case .backup: BackupView(model: model).transition(.blurReplace)
+            case .restore: RestoreView(model: model).transition(.blurReplace)
             case .codes where model.accounts.isEmpty: Welcome(model: model).transition(.blurReplace)
             case .codes: codes.transition(.blurReplace)
             }
@@ -101,8 +106,9 @@ private struct Card: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 14))
                 .focused($searching)
-                // Text fields sit their text high. This puts the letters level with the plus.
-                .padding(.top, 3)
+                // A text field draws its text 2 points higher while it is the one being typed in, which this one
+                // is unless something is being renamed. Keep the letters level with the plus either way.
+                .offset(y: model.renaming == nil ? 1.5 : -0.5)
             Button {
                 if let account = model.selected { model.copy(account) }
             } label: {
@@ -156,7 +162,7 @@ private struct CardShadow: View {
 }
 
 /// The raised pills and circles inside the card.
-private struct Inset<S: InsettableShape>: ViewModifier {
+struct Inset<S: InsettableShape>: ViewModifier {
     var shape: S
     @Environment(\.colorScheme) private var scheme
 
@@ -169,7 +175,7 @@ private struct Inset<S: InsettableShape>: ViewModifier {
     }
 }
 
-private struct Springy: ButtonStyle {
+struct Springy: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.88 : 1)
@@ -193,7 +199,7 @@ private struct Chip: View {
         let account = model.selected ?? model.accounts.first
         let period = account?.period ?? 30
         let left = account?.secondsLeft(at: model.now) ?? period
-        let urgent = account != nil && left <= 5
+        let urgent = account != nil && left <= 5 && model.screen == .codes
         return label(left: left)
             .font(.system(size: 13, weight: .semibold, design: .rounded))
             .monospacedDigit()
@@ -219,11 +225,15 @@ private struct Chip: View {
             .animation(.spring(duration: 0.4, bounce: 0.5), value: model.copied)
     }
 
+    private static let words: [Model.Screen: String] = [
+        .scanning: "Scanning", .locked: "Locked", .moving: "Dozelock", .shortcut: "Shortcut", .backup: "Backup", .restore: "Restore",
+    ]
+
     @ViewBuilder private func label(left: Int) -> some View {
         if model.copied != nil {
             Text("Copied").transition(.blurReplace)
-        } else if model.screen == .scanning {
-            Text("Scanning").transition(.blurReplace)
+        } else if let word = Self.words[model.screen] {
+            Text(word).transition(.blurReplace)
         } else if model.accounts.isEmpty {
             Text("Dozelock").transition(.blurReplace)
         } else {
@@ -353,6 +363,12 @@ private struct Row: View {
             Button("Copy Code") { model.copy(account) }
             Button("Rename") { model.renaming = account.id }
             Divider()
+            Button("Choose Picture…") { model.choosePicture(for: account.id) }
+            Button("Paste Picture") { model.pastePicture(for: account.id) }
+            if model.pictures[account.id] != nil {
+                Button("Remove Picture") { model.setPicture(nil, for: account.id) }
+            }
+            Divider()
             Button("Delete…", role: .destructive) { withAnimation(.snappy) { model.deleting = account.id } }
         }
     }
@@ -360,7 +376,7 @@ private struct Row: View {
     private var content: some View {
         let code = account.code(at: model.now)
         return HStack(spacing: 10) {
-            Badge(title: account.title)
+            Badge(title: account.title, picture: model.pictures[account.id])
             VStack(alignment: .leading, spacing: 1) {
                 Text(account.title).font(.system(size: 13, weight: .medium)).truncationMode(.tail)
                 if !account.subtitle.isEmpty {
@@ -414,7 +430,22 @@ private struct RenameField: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Badge(title: text.isEmpty ? account.title : text)
+            Button {
+                model.rename(account.id, to: text)
+                model.choosePicture(for: account.id)
+            } label: {
+                Badge(title: text.isEmpty ? account.title : text, picture: model.pictures[account.id])
+                    .overlay {
+                        Image(systemName: "camera.fill")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 28, height: 28)
+                            .background(.black.opacity(0.45), in: .circle)
+                    }
+            }
+            .buttonStyle(Springy())
+            .help("Choose a picture")
+            .accessibilityLabel("Choose a picture")
             TextField("Name", text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 13, weight: .medium))
@@ -431,96 +462,43 @@ private struct RenameField: View {
     }
 }
 
-/// First letter on a color that stays the same for a given name.
+/// The account's picture, or its first letter on a color that stays the same for a given name.
 private struct Badge: View {
     var title: String
+    var picture: Picture?
 
     var body: some View {
+        ZStack {
+            if let picture {
+                Image(nsImage: picture.image)
+                    .resizable()
+                    .interpolation(.high)
+                    .clipShape(.circle)
+                    .overlay { Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
+                    .transition(.scale(scale: 0.3).combined(with: .opacity))
+            } else {
+                letter.transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
+        }
+        .frame(width: 28, height: 28)
+        .accessibilityHidden(true)
+    }
+
+    private var letter: some View {
         let seed = title.unicodeScalars.reduce(UInt32(7)) { ($0 &* 31) &+ $1.value }
         // Golden-ratio steps keep similar names from landing on similar colors.
         let hue = (Double(seed % 9973) * 0.618034).truncatingRemainder(dividingBy: 1)
-        Text(title.prefix(1).uppercased())
+        return Text(title.prefix(1).uppercased())
             .font(.system(size: 13, weight: .bold, design: .rounded))
             .foregroundStyle(.white)
             .frame(width: 28, height: 28)
             .background(Color(hue: hue, saturation: 0.55, brightness: 0.66).gradient, in: .circle)
-            .accessibilityHidden(true)
     }
 }
 
-// MARK: - Adding accounts
+// MARK: - Menus
 
-private struct Welcome: View {
-    var model: Model
-
-    var body: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 5) {
-                Text("Bring your codes over")
-                    .font(.system(size: 15, weight: .semibold))
-                Text("On your phone, open Google Authenticator, then the menu › Transfer accounts › Export accounts.")
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, 16)
-            HStack(spacing: 4) {
-                AddMenu(model: model)
-                Button { model.startScanning() } label: {
-                    Label("Scan the QR code", systemImage: "qrcode.viewfinder")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.onBrass)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 28)
-                        .background(Color.brass, in: .capsule)
-                        .contentShape(.capsule)
-                }
-                .buttonStyle(Springy())
-            }
-            .padding(4)
-            .modifier(Inset(shape: Capsule()))
-        }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-    }
-}
-
-private struct ScanView: View {
-    var model: Model
-
-    var body: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Color.black.opacity(0.85)
-                if let scanner = model.scanner { CameraPreview(session: scanner.session) }
-            }
-            .frame(height: 214)
-            .clipShape(.rect(cornerRadius: 18, style: .continuous))
-            Text(model.scanHint)
-                .font(.system(size: 12.5))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .contentTransition(.opacity)
-                .animation(.snappy, value: model.scanHint)
-                .frame(minHeight: 32)
-                .padding(.horizontal, 10)
-            Button { model.finishScanning() } label: {
-                Text("Done")
-                    .font(.system(size: 13, weight: .medium))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 34)
-                    .modifier(Inset(shape: Capsule()))
-                    .contentShape(.capsule)
-            }
-            .buttonStyle(Springy())
-        }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 10)
-    }
-}
-
-private struct AddMenu: View {
+struct AddMenu: View {
     var model: Model
 
     var body: some View {
@@ -528,6 +506,8 @@ private struct AddMenu: View {
             Button("Scan with Camera", systemImage: "camera") { model.startScanning() }
             Button("Paste QR Code or Key", systemImage: "doc.on.clipboard") { model.paste() }
             Button("Choose Image…", systemImage: "photo") { model.chooseImage() }
+            Divider()
+            Button("Restore Backup…", systemImage: "arrow.counterclockwise") { model.chooseBackup() }
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: 15, weight: .medium))
@@ -546,11 +526,25 @@ private struct AddMenu: View {
 private struct OptionsMenu: View {
     var model: Model
     @State private var atLogin = false
+    @State private var lockMethod: String?
+
+    static let page = URL(string: "https://github.com/mtvlgnv/Dozelock")!
 
     var body: some View {
         Menu {
-            Section("Open anywhere with ⌃⌥K") {
-                Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: setLogin))
+            if model.isReady {
+                Section("Open anywhere with \(model.shortcut.label)") {
+                    Button("Change Shortcut…") { model.chooseShortcut() }
+                    Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: setLogin))
+                }
+                Divider()
+                Toggle("Lock with \(lockMethod ?? "Touch ID")", isOn: Binding(get: { model.isLockOn }, set: model.setLock))
+                Button("Back Up…") { model.startBackup() }.disabled(model.accounts.isEmpty)
+                Divider()
+            }
+            Section("Dozelock \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")") {
+                Button("Help") { NSWorkspace.shared.open(Self.page) }
+                Button("Privacy Policy") { NSWorkspace.shared.open(Self.page.appending(path: "blob/main/PRIVACY.md")) }
             }
             Button("Quit Dozelock") { NSApp.terminate(nil) }
         } label: {
@@ -565,7 +559,10 @@ private struct OptionsMenu: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Options")
-        .onChange(of: model.isOpen, initial: true) { _, _ in atLogin = SMAppService.mainApp.status == .enabled }
+        .onChange(of: model.isOpen, initial: true) { _, _ in
+            atLogin = SMAppService.mainApp.status == .enabled
+            lockMethod = model.doorman.method
+        }
     }
 
     private func setLogin(_ on: Bool) {

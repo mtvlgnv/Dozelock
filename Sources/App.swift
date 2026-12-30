@@ -11,7 +11,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !demo, let first = Self.earlierCopy() { return Self.handOver(to: first) }
         NSApp.mainMenu = Self.editMenu()
         controller = PanelController(model: Model(demo: demo ? Model.samples : nil))
-        HotKey.register { [controller] in controller?.toggle() }
+        controller.model.useShortcut = { [controller] shortcut in
+            guard let shortcut else { HotKey.pause(); return true }
+            return HotKey.register(shortcut) { controller?.toggle() }
+        }
+        _ = controller.model.useShortcut(controller.model.shortcut)
+        let lock: @Sendable (Notification) -> Void = { [controller] _ in MainActor.assumeIsolated { controller?.model.lockNow() } }
+        DistributedNotificationCenter.default().addObserver(forName: .init("com.apple.screenIsLocked"), object: nil, queue: .main, using: lock)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main, using: lock)
         controller.openAtLaunch(always: demo)
     }
 
@@ -64,7 +71,7 @@ final class PanelController {
     /// Reported by the card, used to tell clicks on it from clicks beside it.
     static var cardSize = CGSize.zero
 
-    private let model: Model
+    let model: Model
     let item = NSStatusBar.system.statusItem(withLength: 34)
     let panel: NSPanel
     private let host: NSHostingView<PanelRoot>
@@ -95,8 +102,11 @@ final class PanelController {
         panel.contentView = host
 
         model.closePanel = { [weak self] in self?.close() }
-        // The app's first name. macOS remembers the icon's place in the menu bar under it.
-        item.autosaveName = "Latch"
+        model.takeKeyboard = { [weak self] in
+            guard let self, takesKeyboard, wantsOpen else { return }
+            panel.makeKeyAndOrderFront(nil)
+        }
+        item.autosaveName = "Dozelock"
         if let button = item.button {
             face = MenuBarFace(button: button)
             button.target = self
@@ -168,6 +178,13 @@ final class PanelController {
             // After the click has finished, or AppKit clears it again.
             item.button?.highlight(true)
         }
+        if model.screen == .locked {
+            Task { [turn] in
+                // Let the panel land first, so it's clear what is being unlocked.
+                try? await Task.sleep(for: .milliseconds(450))
+                if turn == self.turn { model.unlock() }
+            }
+        }
     }
 
     func close() {
@@ -197,9 +214,8 @@ final class PanelController {
         closeUnlessBusy()
     }
 
-    /// While scanning or choosing a file, clicks elsewhere shouldn't throw the work away.
     private func closeUnlessBusy() {
-        guard wantsOpen, model.screen != .scanning, !model.holdOpen else { return }
+        guard wantsOpen, !model.isBusy else { return }
         closedFromOutside = ProcessInfo.processInfo.systemUptime
         close()
     }
@@ -232,7 +248,7 @@ final class PanelController {
                 self.followPointer()
             }
         }
-        let own = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .keyDown]) { [weak self] event in
+        let own = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .leftMouseDown, .keyDown, .flagsChanged]) { [weak self] event in
             guard let self else { return event }
             // AppKit always calls this on the main thread. nil means "used up", so it must reach AppKit as nil.
             nonisolated(unsafe) var result: NSEvent? = event
@@ -276,6 +292,9 @@ final class PanelController {
             return nil
         case .keyDown:
             return key(event)
+        case .flagsChanged where model.screen == .shortcut:
+            model.hold(Shortcut.carbon(event.modifierFlags))
+            return event
         default:
             return event
         }
@@ -285,6 +304,11 @@ final class PanelController {
         // Let Chinese, Japanese and Korean input finish composing first.
         if let editor = panel.firstResponder as? NSTextView, editor.hasMarkedText() { return event }
         let command = event.modifierFlags.contains(.command)
+        if model.screen == .shortcut {
+            let new = Shortcut(event)
+            new.modifiers == 0 && Int(event.keyCode) == kVK_Escape ? model.goBack() : model.use(new)
+            return nil
+        }
         switch Int(event.keyCode) {
         case kVK_Escape:
             if model.renaming != nil {
@@ -293,16 +317,21 @@ final class PanelController {
                 withAnimation(.snappy) { model.deleting = nil }
             } else if model.screen == .scanning {
                 model.finishScanning()
+            } else if [.backup, .restore].contains(model.screen) {
+                model.goBack()
             } else if !model.query.isEmpty {
                 model.query = ""
             } else {
                 close()
             }
             return nil
-        case kVK_ANSI_V where command && model.renaming == nil && model.clipboardHoldsAccount:
+        case kVK_ANSI_V where command && [.codes, .scanning].contains(model.screen) && model.renaming == nil && model.clipboardHoldsAccount:
             model.paste()
             return nil
-        case _ where model.renaming != nil || model.deleting != nil || model.screen == .scanning:
+        case kVK_Return where model.screen == .locked:
+            model.unlock()
+            return nil
+        case _ where model.renaming != nil || model.deleting != nil || model.screen != .codes:
             return event
         case kVK_DownArrow:
             model.moveSelection(1)
@@ -317,24 +346,5 @@ final class PanelController {
         default:
             return event
         }
-    }
-}
-
-/// ⌃⌥K from any app. Carbon hot keys need no Accessibility permission.
-enum HotKey {
-    private static var action: () -> Void = {}
-    private static var reference: EventHotKeyRef?
-
-    @discardableResult
-    static func register(_ action: @escaping () -> Void) -> Bool {
-        self.action = action
-        var pressed = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(GetEventDispatcherTarget(), { _, _, _ in
-            HotKey.action()
-            return noErr
-        }, 1, &pressed, nil, nil)
-        return RegisterEventHotKey(UInt32(kVK_ANSI_K), UInt32(controlKey | optionKey),
-                                   EventHotKeyID(signature: 0x4C54_4348, id: 1),
-                                   GetEventDispatcherTarget(), 0, &reference) == noErr
     }
 }

@@ -69,5 +69,8 @@ if let text = scanned.first { verify(try Importer.parse(text), "QR") }
 let cut = link.components(separatedBy: "data=")[0] + "data=" + link.components(separatedBy: "data=")[1].prefix(40)
 check("truncated export rejected", fails(cut) == .damaged)
 
+try storageChecks()
+cameraChecks()
+
 print(failures == 0 ? "\nAll passed" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

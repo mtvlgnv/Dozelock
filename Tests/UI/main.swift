@@ -41,33 +41,189 @@ let switchCounter = NSWorkspace.shared.notificationCenter.addObserver(
     return Double(clock() - used) / Double(CLOCKS_PER_SEC) / seconds * 100
 }
 
+/// Uses the real login keychain, on items of its own.
 @MainActor func vault() {
-    Vault.service = "com.matveiloginov.latch.test"
-    let query = [kSecClass: kSecClassGenericPassword, kSecAttrService: Vault.service] as CFDictionary
-    SecItemDelete(query)
-    defer { SecItemDelete(query) }
+    let home = KeychainItem(service: "com.matveiloginov.dozelock.test", group: nil)
+    let old = KeychainItem(service: "com.matveiloginov.latch.test", group: nil)
+    Vault.home = home
+    Vault.earlier = [old]
+    home.erase(); old.erase()
+    defer { home.erase(); old.erase() }
+    let samples = Saved(accounts: Model.samples)
+    func contents(_ item: KeychainItem) -> Data? { try? item.read(asking: false) }
     do {
-        check("keychain: empty at first", try Vault.load().isEmpty)
-        try Vault.save(Model.samples)
-        check("keychain: reads back what was saved", try Vault.load() == Model.samples)
-        try Vault.save([Model.samples[1]])
-        check("keychain: updates in place", try Vault.load() == [Model.samples[1]])
-        let stored = Model(demo: nil)
+        check("keychain: empty at first", try Vault.load() == Saved())
+        try Vault.save(samples)
+        check("keychain: reads back what was saved", try Vault.load() == samples)
+        try Vault.save(Saved(accounts: [Model.samples[1]], isLocked: true))
+        check("keychain: updates in place", try Vault.load() == Saved(accounts: [Model.samples[1]], isLocked: true))
+        let nowhere = PictureFolder(url: nil)
+        let stored = Model(demo: nil, folder: nowhere)
         stored.rename(stored.accounts[0].id, to: "Renamed")
-        check("keychain: an edit survives a restart", Model(demo: nil).accounts.map(\.title) == ["Renamed"])
-        let junk = [kSecValueData: Data("not json".utf8)] as CFDictionary
-        SecItemUpdate(query, junk)
-        let broken = Model(demo: nil)
+        let again = Model(demo: nil, folder: nowhere)
+        check("keychain: an edit survives a restart, and so does the lock", again.accounts.map(\.title) == ["Renamed"] && again.isLockOn)
+        let junk = Data("not json".utf8)
+        try home.write(junk)
+        let broken = Model(demo: nil, folder: nowhere)
         broken.delete(UUID())
-        var raw: CFTypeRef?
-        SecItemCopyMatching([kSecClass: kSecClassGenericPassword, kSecAttrService: Vault.service, kSecReturnData: true] as CFDictionary, &raw)
-        check("keychain: unreadable data is reported, never overwritten", broken.notice?.isError == true && raw as? Data == Data("not json".utf8))
+        check("keychain: unreadable data is reported, never overwritten", broken.notice?.isError == true && contents(home) == junk)
+        home.erase()
+        try old.write(JSONEncoder().encode(Model.samples))
+        check("keychain: accounts from the first version move over", Model(demo: nil, folder: nowhere).accounts == Model.samples && contents(old) != nil)
+        check("keychain: the next start removes the old copy", Model(demo: nil, folder: nowhere).accounts == Model.samples && contents(old) == nil)
     } catch { check("keychain: \(error.localizedDescription)", false) }
+}
+
+/// Answers for whoever is at the Mac.
+@MainActor final class FakeDoorman: Doorman {
+    var method: String? = "Touch ID"
+    var letsIn = true
+    private(set) var asked: [String] = []
+    private var isHere = true
+    func ask(to reason: String) async -> Bool {
+        asked.append(reason)
+        isHere = true
+        await wait(0.15)
+        return letsIn && isHere
+    }
+    func giveUp() { isHere = false }
+}
+
+@MainActor func press(_ key: UInt16, _ flags: NSEvent.ModifierFlags, _ panel: NSPanel, characters: String = "") async {
+    NSApp.postEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime,
+                                     windowNumber: panel.windowNumber, context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                                     isARepeat: false, keyCode: key)!, atStart: false)
+    await wait(0.12)
+}
+
+/// Lock, pictures, shortcut and backups, on the real panel.
+@MainActor func extras() async {
+    let model = Model(demo: Model.samples)
+    model.clipboard = NSPasteboard(name: .init("dozelock.test.extras"))
+    let doorman = FakeDoorman()
+    model.doorman = doorman
+    var clock = Date.now
+    model.clock = { clock }
+    let controller = quietController(model), window = controller.panel
+    await wait(0.3)
+
+    controller.open(takingKeyboard: false); await wait(0.6)
+    doorman.letsIn = false; model.setLock(true); await wait(0.4)
+    check("the lock needs proof before it turns on", !model.isLockOn && doorman.asked.count == 1)
+    doorman.letsIn = true; model.setLock(true); await wait(0.4)
+    check("then it turns on", model.isLockOn && model.screen == .codes)
+    controller.close(); await wait(0.4)
+    clock += 30; controller.open(takingKeyboard: false); await wait(0.8)
+    check("stays open for a minute after use", model.screen == .codes && doorman.asked.count == 2)
+    controller.close(); await wait(0.4)
+    clock += 61; doorman.letsIn = false; controller.open(takingKeyboard: false); await wait(0.3)
+    check("locked after that", model.screen == .locked && model.mood == .sleepy)
+    let small = PanelController.cardSize.height
+    await wait(0.6)
+    check("asks by itself, and a refusal keeps it locked", model.screen == .locked && doorman.asked.count == 3)
+    model.clipboard.clearContents(); model.clipboard.setString("otpauth://totp/Sneaky:x?secret=GEZDGNBVGY3TQOJQ", forType: .string)
+    await press(9, .command, window, characters: "v"); await press(125, [], window)
+    controller.clickedElsewhere(at: NSPoint(x: 5, y: 5)); await wait(0.5)
+    check("nothing gets in or out while locked", model.accounts.count == 8 && model.copied == nil && !model.isOpen)
+    doorman.letsIn = true; controller.open(takingKeyboard: false); await wait(1)
+    check("the right person gets in", model.screen == .codes && PanelController.cardSize.height > small + 150)
+    model.lockNow(); await wait(0.5)
+    check("locks at once when the Mac does", !model.isOpen && !window.isVisible)
+    doorman.letsIn = false; controller.open(takingKeyboard: false); await wait(0.5); controller.close(); await wait(0.4)
+    check("and stays locked right after", model.screen == .locked)
+    doorman.letsIn = true; controller.open(takingKeyboard: false); await wait(1)
+    clock += 121; model.tick(clock); await wait(0.4)
+    check("locks when left open", !model.isOpen)
+    controller.open(takingKeyboard: false); await wait(1)
+    doorman.letsIn = false; model.setLock(false); await wait(0.4)
+    check("turning it off needs proof too", model.isLockOn)
+    doorman.letsIn = true; model.setLock(false); await wait(0.4)
+    check("then it turns off", !model.isLockOn)
+
+    let picture = NSImage(size: NSSize(width: 300, height: 300), flipped: false) { NSColor.systemPurple.setFill(); $0.fill(); return true }
+    let github = model.accounts[1]
+    model.renaming = github.id; await wait(0.4)
+    model.usePicture(picture, for: github.id); await wait(0.5)
+    check("a picture replaces the letter", model.pictures[github.id] != nil && model.renaming == nil && model.mood == .happy)
+    model.clipboard.clearContents(); model.clipboard.writeObjects([picture])
+    model.pastePicture(for: model.accounts[2].id)
+    check("a picture can be pasted", model.pictures.count == 2)
+    model.setPicture(nil, for: model.accounts[2].id)
+    check("and removed", model.pictures.count == 1)
+    await wait(0.4)
+
+    var inUse: Shortcut? = model.shortcut
+    model.useShortcut = { inUse = $0; return $0?.key != 11 }
+    model.chooseShortcut(); await wait(0.5)
+    check("the old shortcut rests while a new one is chosen", inUse == nil && model.screen == .shortcut)
+    await press(2, [], window, characters: "d")
+    check("a plain key is refused", model.screen == .shortcut && model.notice?.isError == true)
+    await press(11, [.control, .option], window)
+    check("a taken one is refused", model.screen == .shortcut && model.shortcut == .standard)
+    await press(2, [.control, .shift], window)
+    check("a good one is used", model.screen == .codes && inUse?.label == "⌃⇧D" && model.shortcut.label == "⌃⇧D")
+    model.chooseShortcut(); await wait(0.3); controller.close(); await wait(0.5)
+    check("closing halfway keeps the last one", inUse?.label == "⌃⇧D")
+    controller.open(takingKeyboard: false); await wait(0.6)
+    model.chooseShortcut(); await wait(0.3); await press(53, [], window); await wait(0.3)
+    check("Escape does too", inUse?.label == "⌃⇧D" && model.screen == .codes && model.isOpen)
+
+    func isTyping() -> String { (window.firstResponder as? NSTextView)?.delegate.map { "\(type(of: $0))" } ?? "nothing" }
+    model.startBackup(); await wait(0.5)
+    check("typing goes into the password field (\(isTyping()))", isTyping().contains("Secure"))
+    controller.clickedElsewhere(at: NSPoint(x: 5, y: 5)); await wait(0.4)
+    check("a half-typed backup survives a click elsewhere", model.isOpen && model.screen == .backup)
+    check("weak or mistyped passwords are refused", Model.complaint("short", "short") != nil && Model.complaint("long enough", "long enougj") != nil
+        && Model.complaint("long enough", "long enough") == nil)
+    let file = try! await model.sealBackup("long enough")
+    model.goBack(); await wait(0.3)
+    let kept = model.accounts
+    model.delete(github.id)
+    check("deleting an account removes its picture", model.pictures.isEmpty && model.accounts.count == 7)
+    model.rename(model.accounts[0].id, to: "Mine")
+    try! model.openBackup(file); await wait(0.4)
+    check("and when restoring (\(isTyping()))", isTyping().contains("Secure"))
+    await model.restore("wrong one")
+    check("a wrong password changes nothing", model.screen == .restore && model.notice?.isError == true && model.accounts.count == 7)
+    await model.restore("long enough"); await wait(0.5)
+    check("restoring brings back the account and its picture", model.accounts.contains(kept[1]) && model.pictures[github.id] != nil)
+    check("and leaves what is here alone", model.accounts[0].title == "Mine" && model.screen == .codes)
+    check("other files are refused", (try? model.openBackup(Data("x".utf8))) == nil)
+    await wait(0.3)
+    check("then back into the search field (\(isTyping()))", isTyping() != "nothing" && !isTyping().contains("Secure"))
+    controller.close(); await wait(0.4)
+}
+
+/// Every screen, for looking at. Tools/shots.sh screens takes one picture per line.
+@MainActor func screens(dark: Bool) async {
+    let model = Model(demo: Model.samples)
+    let doorman = FakeDoorman(); doorman.letsIn = false; model.doorman = doorman
+    let controller = quietController(model)
+    await wait(0.3)
+    let stage = Stage(controller, dark: dark)
+    func shot(_ name: String) async { await wait(1); print("shot \(name) \(stage.region)"); await wait(0.7) }
+    for (index, color) in [NSColor.systemIndigo, .systemOrange].enumerated() {
+        let symbol = NSImage(systemSymbolName: ["paperplane.fill", "flame.fill"][index], accessibilityDescription: nil)!
+            .withSymbolConfiguration(.init(pointSize: 120, weight: .bold).applying(.init(paletteColors: [index == 0 ? .white : color])))!
+        model.usePicture(NSImage(size: NSSize(width: 256, height: 256), flipped: false) { box in
+            if index == 0 { color.setFill(); box.fill() }
+            symbol.draw(in: box.insetBy(dx: 50, dy: 50)); return true
+        }, for: model.accounts[index * 2].id)
+    }
+    controller.open(takingKeyboard: false); await wait(1); await shot("pictures")
+    model.renaming = model.accounts[2].id; await shot("rename"); model.renaming = nil
+    model.chooseShortcut(); await shot("shortcut"); model.hold(Shortcut.carbon([.control, .option])); await shot("held"); model.goBack()
+    model.startBackup(); model.saveBackup("short", "short"); await shot("backup"); model.goBack()
+    try! model.openBackup(try! await model.sealBackup("long enough")); await shot("restore"); model.goBack()
+    model.screen = .moving; await shot("moving")
+    model.screen = .scanning; await shot("scan")
+    model.screen = .locked; await shot("locked")
+    controller.close(); await wait(0.3); stage.strike()
 }
 
 @MainActor func panel() async {
     let model = Model(demo: Model.samples)
-    model.clipboard = NSPasteboard(name: .init("latch.test"))
+    model.clipboard = NSPasteboard(name: .init("dozelock.test"))
     let controller = quietController(model)
     let window = controller.panel
     await wait(0.4)
@@ -147,13 +303,13 @@ let switchCounter = NSWorkspace.shared.notificationCenter.addObserver(
     await wait(0.4)
     controller.item.button?.performClick(nil); await wait(0.4)
     check("clicking the menu bar icon closes it", !model.isOpen && !controller.panel.isVisible)
-    check("shortcut registers", HotKey.register {})
+    check("shortcut registers", HotKey.register(Shortcut(key: 111, modifiers: Shortcut.carbon([.control, .option, .shift, .command]))) {})
 }
 
 /// Opens and closes at awkward moments. Whatever gets cut short, the end state must be right.
 @MainActor func interrupt() async {
     let model = Model(demo: Model.samples)
-    model.clipboard = NSPasteboard(name: .init("latch.test.interrupt"))
+    model.clipboard = NSPasteboard(name: .init("dozelock.test.interrupt"))
     let controller = quietController(model)
     let window = controller.panel, face = controller.face!
     await wait(0.4)
@@ -418,7 +574,7 @@ let switchCounter = NSWorkspace.shared.notificationCenter.addObserver(
 /// One take of everything worth showing. Tools/film.sh records it and Tools/edit.py cuts it.
 @MainActor func demoFilm() async {
     let model = Model(demo: Model.samples)
-    model.clipboard = NSPasteboard(name: .init("latch.test"))
+    model.clipboard = NSPasteboard(name: .init("dozelock.test"))
     let controller = quietController(model)
     controller.panel.ignoresMouseEvents = true
     await wait(0.4)
@@ -475,6 +631,38 @@ Task { @MainActor in
         await listStart()
         print(failures == 0 ? "All passed" : "\(failures) FAILED")
         exit(failures == 0 ? 0 : 1)
+    }
+    if CommandLine.arguments.contains("--level") {
+        // The one test that takes the keyboard, for a few seconds, because text sits differently then.
+        let model = Model(demo: Model.samples), controller = quietController(model), hasKeyboard = !CommandLine.arguments.contains("--no-keyboard")
+        await wait(0.3)
+        let stage = Stage(controller, dark: false), window = controller.panel
+        func shot(_ name: String) async { await wait(0.7); print("shot \(name) \(stage.region)"); await wait(0.45) }
+        controller.open(takingKeyboard: hasKeyboard); await wait(0.5)
+        await shot("search"); model.query = "S"; await shot("typed"); model.query = ""
+        model.renaming = model.accounts[2].id; await shot("rename"); model.renaming = nil
+        model.startBackup(); await shot("password")
+        (window.firstResponder as? NSTextView)?.insertText("xxxxxx", replacementRange: NSRange(location: NSNotFound, length: 0)); await shot("secret")
+        controller.close(); await wait(0.3); stage.strike(); exit(0)
+    }
+    if CommandLine.arguments.contains("--doorman") {
+        // The real question, taken back after a moment.
+        let doorman = SystemDoorman()
+        print("  info  this Mac offers \(doorman.method ?? "nothing")")
+        Task { await wait(1.2); print("asking"); await wait(0.5); doorman.giveUp() }
+        let start = Date.now
+        let letIn = await doorman.ask(to: "show your codes")
+        check("an unanswered question lets nobody in", !letIn && Date.now.timeIntervalSince(start) > 1)
+        exit(failures == 0 ? 0 : 1)
+    }
+    if CommandLine.arguments.contains("--extras") {
+        await extras()
+        print(failures == 0 ? "All passed" : "\(failures) FAILED")
+        exit(failures == 0 ? 0 : 1)
+    }
+    if CommandLine.arguments.contains("--screens") {
+        await screens(dark: CommandLine.arguments.contains("--dark"))
+        exit(0)
     }
     if CommandLine.arguments.contains("--shots") {
         await shots()

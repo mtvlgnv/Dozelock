@@ -21,7 +21,7 @@ T = 1798640000
 rows = [
     (b"test-secret-number-1", "GitHub:octo@example.com", "GitHub", 1, 1, 2, "GitHub", "octo@example.com"),
     (b"\x00\xff\xfe\x80\x81bin", "me@example.com", "Google", 0, 0, 2, "Google", "me@example.com"),
-    (b"sha256-secret-abcdefghijklmnopqr", "Банк:Матвей", "", 2, 2, 2, "Банк", "Матвей"),
+    (b"sha256-secret-abcdefghijklmnopqr", "Банк:Иван", "", 2, 2, 2, "Банк", "Иван"),
     (b"sha512-secret", "no issuer here", "", 3, 1, 2, "", "no issuer here"),
     (b"counter-secret", "Old:token", "Old", 1, 1, 1, None, None),
 ]

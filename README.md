@@ -25,7 +25,18 @@ Click the padlock or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd>, type a few 
 
 You can also paste or choose a picture of a QR code, or paste a setup key. Your phone keeps its codes. Accounts you add there later need a new export.
 
+**Won't scan?** Turn your phone's brightness down, or export two or three accounts at a time. That gives the QR code bigger squares.
+
 <br clear="right">
+
+## Make it yours
+
+Everything is in the **⋯** menu, or a right-click on a code.
+
+- **Pictures:** right-click a code › **Choose Picture**.
+- **Lock:** ask for Touch ID before showing codes. It stays open for a minute after you use it.
+- **Backup:** save everything to one encrypted file. Restore it from the **+** menu.
+- **Shortcut:** swap <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd> for keys you like better.
 
 ## Private by design
 
@@ -33,7 +44,7 @@ You can also paste or choose a picture of a QR code, or paste a setup key. Your 
 - **In your keychain.** Secrets are stored only in the macOS login keychain.
 - **Careful with the clipboard.** Copied codes stay on this Mac and are cleared after 60 seconds.
 
-Anyone using your unlocked Mac can open Dozelock. There is no Touch ID lock or backup yet.
+Without the lock, anyone using your unlocked Mac can open Dozelock. Read the [privacy policy](PRIVACY.md).
 
 ## Install
 
@@ -50,13 +61,13 @@ Without a Developer ID certificate, macOS may ask for keychain access again afte
 
 ## Develop
 
-Swift and SwiftUI, no dependencies and no Xcode project.
+Swift and SwiftUI, no dependencies. `project.yml` makes the Xcode project, using [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 | Command | What it does |
 | --- | --- |
 | `./build.sh` | Builds and signs `build/Dozelock.app` |
-| `./test.sh` | Checks code generation (RFC 6238) and importing |
-| `./test-ui.sh` | Runs the real panel through a script |
+| `./test.sh` | Checks code generation (RFC 6238), importing, scanning, storage and backups |
+| `./test-ui.sh` | Runs the real panel through a script. `./test-ui.sh --extras` covers the lock, pictures and backups |
 | `open -n build/Dozelock.app --args --demo` | Opens with made-up accounts |
 
 ---

@@ -1,0 +1,455 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		164905FC15305E6EE1BAAE1B /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE2FFD0425BCBD3FADD79728 /* Backup.swift */; };
+		2AC0ED7FF346CDF067E2A112 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6386845345228D8CF22716B /* Vault.swift */; };
+		2C2819C5CEBDDE5F08CF6027 /* Lock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4913DDB650C58E0B32EE3531 /* Lock.swift */; };
+		4540701BFD11F24ED498B851 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 71FB3CA68A6D3052400CBA80 /* Assets.xcassets */; };
+		4553E06668D688D7EFFB1AE9 /* Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BC746FDAAEFF9A31A7BD7B /* Main.swift */; };
+		510376A503FB4E30D8EC6FD9 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3F8FDADA0449F1AD95E2B5 /* App.swift */; };
+		718C13E36AFBE8D98B8D44A3 /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1C45F072386157C25833B2 /* PanelView.swift */; };
+		8498A5FEA3C2B27769095978 /* Mascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C1DF8582ECFE640619694C /* Mascot.swift */; };
+		9A9FBB91DDDC42935BE11714 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29B4650E5BE999D7B948757 /* Model.swift */; };
+		A6D63E749646CAE539F3DD3C /* QR.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */; };
+		A880D817592F754FDBE1211E /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */; };
+		CD7035F0269FE1083A5384A9 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B60F30DEEA6E0824AC4B83 /* Screens.swift */; };
+		DC7C0DCC6B8D4C25D0A374CE /* Pictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C3EB0DFEE8F2D20A3AE50E3 /* Pictures.swift */; };
+		E9448BB2DA77735B46CD4813 /* MenuBarFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4BB621A51DA62ED0FC6D478 /* MenuBarFace.swift */; };
+		FB1E8276104C61E44B882507 /* Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6E022662281BC46F18B5096 /* Core.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		08B60F30DEEA6E0824AC4B83 /* Screens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screens.swift; sourceTree = "<group>"; };
+		1F1C45F072386157C25833B2 /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
+		3BDC1F8256CD9B2D752BFF1F /* Dozelock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dozelock.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4913DDB650C58E0B32EE3531 /* Lock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lock.swift; sourceTree = "<group>"; };
+		6C3EB0DFEE8F2D20A3AE50E3 /* Pictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pictures.swift; sourceTree = "<group>"; };
+		6E3F8FDADA0449F1AD95E2B5 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		71FB3CA68A6D3052400CBA80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A29B4650E5BE999D7B948757 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		A2BC746FDAAEFF9A31A7BD7B /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
+		A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QR.swift; sourceTree = "<group>"; };
+		B4BB621A51DA62ED0FC6D478 /* MenuBarFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarFace.swift; sourceTree = "<group>"; };
+		BE2FFD0425BCBD3FADD79728 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKey.swift; sourceTree = "<group>"; };
+		F6386845345228D8CF22716B /* Vault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
+		F6C1DF8582ECFE640619694C /* Mascot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mascot.swift; sourceTree = "<group>"; };
+		F6E022662281BC46F18B5096 /* Core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Core.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3F545D756D2BB55C9D6BD0D3 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3BDC1F8256CD9B2D752BFF1F /* Dozelock.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B241B4E30E81743A259F2971 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				6E3F8FDADA0449F1AD95E2B5 /* App.swift */,
+				BE2FFD0425BCBD3FADD79728 /* Backup.swift */,
+				F6E022662281BC46F18B5096 /* Core.swift */,
+				E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */,
+				4913DDB650C58E0B32EE3531 /* Lock.swift */,
+				A2BC746FDAAEFF9A31A7BD7B /* Main.swift */,
+				F6C1DF8582ECFE640619694C /* Mascot.swift */,
+				B4BB621A51DA62ED0FC6D478 /* MenuBarFace.swift */,
+				A29B4650E5BE999D7B948757 /* Model.swift */,
+				1F1C45F072386157C25833B2 /* PanelView.swift */,
+				6C3EB0DFEE8F2D20A3AE50E3 /* Pictures.swift */,
+				A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */,
+				08B60F30DEEA6E0824AC4B83 /* Screens.swift */,
+				F6386845345228D8CF22716B /* Vault.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		BD9803233AABBFE2B7A525C5 = {
+			isa = PBXGroup;
+			children = (
+				71FB3CA68A6D3052400CBA80 /* Assets.xcassets */,
+				B241B4E30E81743A259F2971 /* Sources */,
+				3F545D756D2BB55C9D6BD0D3 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D86697A10A726918A29D06C9 /* Dozelock */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8448C68F5784C2189943B79C /* Build configuration list for PBXNativeTarget "Dozelock" */;
+			buildPhases = (
+				F50793B4DAAFE94F9021928E /* Sources */,
+				120D00DA9FA9B32E87DF2CD7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Dozelock;
+			packageProductDependencies = (
+			);
+			productName = Dozelock;
+			productReference = 3BDC1F8256CD9B2D752BFF1F /* Dozelock.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4DCA5E301137D2A88A75F42A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = EC74DEDB23238011908CC411 /* Build configuration list for PBXProject "Dozelock" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BD9803233AABBFE2B7A525C5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 3F545D756D2BB55C9D6BD0D3 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D86697A10A726918A29D06C9 /* Dozelock */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		120D00DA9FA9B32E87DF2CD7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4540701BFD11F24ED498B851 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F50793B4DAAFE94F9021928E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				510376A503FB4E30D8EC6FD9 /* App.swift in Sources */,
+				164905FC15305E6EE1BAAE1B /* Backup.swift in Sources */,
+				FB1E8276104C61E44B882507 /* Core.swift in Sources */,
+				A880D817592F754FDBE1211E /* HotKey.swift in Sources */,
+				2C2819C5CEBDDE5F08CF6027 /* Lock.swift in Sources */,
+				4553E06668D688D7EFFB1AE9 /* Main.swift in Sources */,
+				8498A5FEA3C2B27769095978 /* Mascot.swift in Sources */,
+				E9448BB2DA77735B46CD4813 /* MenuBarFace.swift in Sources */,
+				9A9FBB91DDDC42935BE11714 /* Model.swift in Sources */,
+				718C13E36AFBE8D98B8D44A3 /* PanelView.swift in Sources */,
+				DC7C0DCC6B8D4C25D0A374CE /* Pictures.swift in Sources */,
+				A6D63E749646CAE539F3DD3C /* QR.swift in Sources */,
+				CD7035F0269FE1083A5384A9 /* Screens.swift in Sources */,
+				2AC0ED7FF346CDF067E2A112 /* Vault.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		4A09CC439C6DAE52CAE4AF03 /* Store */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Store;
+		};
+		5BE7B680775ACFA9D8E65FAD /* Store */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Dozelock-Store.entitlements";
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
+				PRODUCT_NAME = Dozelock;
+				SDKROOT = macosx;
+			};
+			name = Store;
+		};
+		63D22CAC6C3793859F0388C1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		682E25055E0D636ED73E58FE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Dozelock.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
+				PRODUCT_NAME = Dozelock;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		A88919F94EA73A8422BE56B0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C844DC81B8B98E1C4D64DE54 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Dozelock.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
+				PRODUCT_NAME = Dozelock;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8448C68F5784C2189943B79C /* Build configuration list for PBXNativeTarget "Dozelock" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				682E25055E0D636ED73E58FE /* Debug */,
+				C844DC81B8B98E1C4D64DE54 /* Release */,
+				5BE7B680775ACFA9D8E65FAD /* Store */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EC74DEDB23238011908CC411 /* Build configuration list for PBXProject "Dozelock" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63D22CAC6C3793859F0388C1 /* Debug */,
+				A88919F94EA73A8422BE56B0 /* Release */,
+				4A09CC439C6DAE52CAE4AF03 /* Store */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4DCA5E301137D2A88A75F42A /* Project object */;
+}
