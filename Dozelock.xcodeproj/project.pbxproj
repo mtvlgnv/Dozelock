@@ -15,6 +15,7 @@
 		510376A503FB4E30D8EC6FD9 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E3F8FDADA0449F1AD95E2B5 /* App.swift */; };
 		718C13E36AFBE8D98B8D44A3 /* PanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1C45F072386157C25833B2 /* PanelView.swift */; };
 		8498A5FEA3C2B27769095978 /* Mascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C1DF8582ECFE640619694C /* Mascot.swift */; };
+		8CA9700D3A285348D7421BE7 /* Logos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6838A169CCEAE4C0923996F0 /* Logos.swift */; };
 		9A9FBB91DDDC42935BE11714 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29B4650E5BE999D7B948757 /* Model.swift */; };
 		A6D63E749646CAE539F3DD3C /* QR.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */; };
 		A880D817592F754FDBE1211E /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */; };
@@ -29,6 +30,7 @@
 		1F1C45F072386157C25833B2 /* PanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelView.swift; sourceTree = "<group>"; };
 		3BDC1F8256CD9B2D752BFF1F /* Dozelock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dozelock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4913DDB650C58E0B32EE3531 /* Lock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lock.swift; sourceTree = "<group>"; };
+		6838A169CCEAE4C0923996F0 /* Logos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logos.swift; sourceTree = "<group>"; };
 		6C3EB0DFEE8F2D20A3AE50E3 /* Pictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pictures.swift; sourceTree = "<group>"; };
 		6E3F8FDADA0449F1AD95E2B5 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		71FB3CA68A6D3052400CBA80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -60,6 +62,7 @@
 				F6E022662281BC46F18B5096 /* Core.swift */,
 				E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */,
 				4913DDB650C58E0B32EE3531 /* Lock.swift */,
+				6838A169CCEAE4C0923996F0 /* Logos.swift */,
 				A2BC746FDAAEFF9A31A7BD7B /* Main.swift */,
 				F6C1DF8582ECFE640619694C /* Mascot.swift */,
 				B4BB621A51DA62ED0FC6D478 /* MenuBarFace.swift */,
@@ -154,6 +157,7 @@
 				FB1E8276104C61E44B882507 /* Core.swift in Sources */,
 				A880D817592F754FDBE1211E /* HotKey.swift in Sources */,
 				2C2819C5CEBDDE5F08CF6027 /* Lock.swift in Sources */,
+				8CA9700D3A285348D7421BE7 /* Logos.swift in Sources */,
 				4553E06668D688D7EFFB1AE9 /* Main.swift in Sources */,
 				8498A5FEA3C2B27769095978 /* Mascot.swift in Sources */,
 				E9448BB2DA77735B46CD4813 /* MenuBarFace.swift in Sources */,

@@ -65,6 +65,13 @@ enum QR {
 
     private static func payloads(_ image: CIImage) -> [String] {
         let request = VNDetectBarcodesRequest()
+        // Vision prefers the Neural Engine, and then waits in line when macOS is busy with it, say while it
+        // sorts your photos. The processor is quick enough and always free.
+        if let devices = try? request.supportedComputeStageDevices {
+            for (stage, options) in devices {
+                if let processor = options.first(where: { if case .cpu = $0 { true } else { false } }) { request.setComputeDevice(processor, for: stage) }
+            }
+        }
         request.symbologies = [.qr]
         try? VNImageRequestHandler(ciImage: image).perform([request])
         return (request.results ?? []).compactMap(\.payloadStringValue)

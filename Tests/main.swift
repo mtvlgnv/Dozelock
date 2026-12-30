@@ -71,6 +71,7 @@ check("truncated export rejected", fails(cut) == .damaged)
 
 try storageChecks()
 cameraChecks()
+logoChecks(URL(filePath: CommandLine.arguments[3]))
 
 print(failures == 0 ? "\nAll passed" : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)

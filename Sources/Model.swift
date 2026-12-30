@@ -11,8 +11,11 @@ final class Model {
     struct Notice: Equatable { var text: String; var isError = false }
     enum Screen { case codes, scanning, locked, moving, shortcut, backup, restore }
 
-    private(set) var accounts: [Account] = []
+    private(set) var accounts: [Account] = [] { didSet { findLogos() } }
     private(set) var pictures: [Account.ID: Picture] = [:]
+    /// Brand logos by title, for codes without a picture. Empty in builds that carry none.
+    private(set) var logos: [String: Logo] = [:]
+    private var logoTitles: Set<String> = []
     var isOpen = false
     var screen = Screen.codes
     /// The text field also writes back text that hasn't changed. That must not move the selection.
@@ -103,6 +106,7 @@ final class Model {
             load()
         }
         selection = accounts.first?.id
+        findLogos()
     }
 
     var matches: [Account] {
@@ -476,6 +480,19 @@ final class Model {
         Task {
             try? await Task.sleep(for: .seconds(1.4))
             withAnimation(.spring(duration: 0.35, bounce: 0.3)) { cheering = false }
+        }
+    }
+
+    // MARK: Logos
+
+    private func findLogos() {
+        let titles = Set(accounts.map(\.title)), url = LogoPack.url
+        guard url != nil, titles != logoTitles else { return }
+        logoTitles = titles
+        Task {
+            let found = await Task.detached(priority: .userInitiated) { LogoPack.logos(for: titles, in: url) }.value
+            guard titles == logoTitles else { return }
+            withAnimation(.spring(duration: 0.4, bounce: 0.3)) { logos = found }
         }
     }
 

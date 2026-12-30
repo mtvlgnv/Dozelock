@@ -376,7 +376,7 @@ private struct Row: View {
     private var content: some View {
         let code = account.code(at: model.now)
         return HStack(spacing: 10) {
-            Badge(title: account.title, picture: model.pictures[account.id])
+            Badge(title: account.title, picture: model.pictures[account.id], logo: model.logos[account.title])
             VStack(alignment: .leading, spacing: 1) {
                 Text(account.title).font(.system(size: 13, weight: .medium)).truncationMode(.tail)
                 if !account.subtitle.isEmpty {
@@ -434,7 +434,7 @@ private struct RenameField: View {
                 model.rename(account.id, to: text)
                 model.choosePicture(for: account.id)
             } label: {
-                Badge(title: text.isEmpty ? account.title : text, picture: model.pictures[account.id])
+                Badge(title: text.isEmpty ? account.title : text, picture: model.pictures[account.id], logo: model.logos[account.title])
                     .overlay {
                         Image(systemName: "camera.fill")
                             .font(.system(size: 11, weight: .semibold))
@@ -462,10 +462,11 @@ private struct RenameField: View {
     }
 }
 
-/// The account's picture, or its first letter on a color that stays the same for a given name.
+/// The account's picture, its brand's logo, or its first letter on a color that stays the same for a given name.
 private struct Badge: View {
     var title: String
     var picture: Picture?
+    var logo: Logo?
 
     var body: some View {
         ZStack {
@@ -474,6 +475,16 @@ private struct Badge: View {
                     .resizable()
                     .interpolation(.high)
                     .clipShape(.circle)
+                    .overlay { Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
+                    .transition(.scale(scale: 0.3).combined(with: .opacity))
+            } else if let logo {
+                Image(nsImage: logo.glyph)
+                    .resizable()
+                    .interpolation(.high)
+                    .foregroundStyle(logo.isLight ? .black.opacity(0.85) : .white)
+                    .frame(width: 16, height: 16)
+                    .frame(width: 28, height: 28)
+                    .background(Color(nsColor: logo.color).gradient, in: .circle)
                     .overlay { Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5) }
                     .transition(.scale(scale: 0.3).combined(with: .opacity))
             } else {

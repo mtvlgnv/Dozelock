@@ -52,7 +52,7 @@ struct Mascot: View {
         .task(id: beat) { if isAwake, let beat { try? await perform(beat.move) } }
         .task(id: isAwake) { if isAwake { try? await live() } }
         .task(id: isAwake) { if isAwake, !reduceMotion { try? await breathe() } }
-        .task(id: mood) { if mood == .alarmed, !reduceMotion { try? await tremble() } }
+        .task(id: isAwake && mood == .alarmed) { if isAwake, mood == .alarmed, !reduceMotion { try? await tremble() } }
         .accessibilityHidden(true)
     }
 
@@ -203,7 +203,9 @@ struct Mascot: View {
 
     private func tremble() async throws {
         defer { withAnimation(.easeOut(duration: 0.1)) { shiver = 0 } }
-        while isAwake {
+        // Runs until the task is cancelled. A task keeps the view it started with, so checking isAwake here
+        // would never see the panel close.
+        while true {
             withAnimation(.linear(duration: 0.045)) { shiver = shiver > 0 ? -0.7 : 0.7 }
             try await Task.sleep(for: .milliseconds(45))
         }

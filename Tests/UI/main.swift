@@ -645,6 +645,34 @@ Task { @MainActor in
         (window.firstResponder as? NSTextView)?.insertText("xxxxxx", replacementRange: NSRange(location: NSNotFound, length: 0)); await shot("secret")
         controller.close(); await wait(0.3); stage.strike(); exit(0)
     }
+    if let at = CommandLine.arguments.firstIndex(of: "--rest") {
+        // Whatever was going on when the panel closed, nothing may keep running afterwards.
+        let how = CommandLine.arguments[at + 1]
+        let model = Model(demo: Model.samples), controller = quietController(model)
+        await wait(0.4)
+        if how == "never" { let used = await cpu(4); check(String(format: "at rest before it is ever opened (%.1f%%)", used), used < 1.5); exit(failures == 0 ? 0 : 1) }
+        controller.open(takingKeyboard: false); await wait(1.2)
+        switch how {
+        case "quickly": break
+        case "drowsy": model.lastActivity = .distantPast; await wait(2.5)
+        case "alarmed":
+            let shift = 26 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 30)
+            model.clock = { .now + shift }; model.lastActivity = model.clock(); await wait(2.2)
+            check("the padlock is trembling when it closes (\(model.secondsLeft ?? -1) s left)", model.mood == .alarmed)
+        case "renaming": model.renaming = model.accounts[1].id; await wait(0.6)
+        case "typing": model.query = "zzz"; await wait(0.6)
+        case "locked": model.screen = .locked; await wait(1)
+        case "shortcut": model.screen = .shortcut; await wait(1)
+        case "backup": model.startBackup(); await wait(1)
+        case "moving": model.screen = .moving; await wait(1); model.screen = .codes; await wait(1)
+        case "twice": controller.close(); await wait(0.08); controller.open(takingKeyboard: false); await wait(1)
+        default: fatalError(how)
+        }
+        controller.close(); await wait(2.5)
+        let used = await cpu(4)
+        check(String(format: "at rest after closing: \(how) (%.1f%%)", used), !controller.panel.isVisible && used < 1.5)
+        exit(failures == 0 ? 0 : 1)
+    }
     if CommandLine.arguments.contains("--doorman") {
         // The real question, taken back after a moment.
         let doorman = SystemDoorman()

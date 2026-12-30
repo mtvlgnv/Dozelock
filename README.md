@@ -33,7 +33,8 @@ You can also paste or choose a picture of a QR code, or paste a setup key. Your 
 
 Everything is in the **⋯** menu, or a right-click on a code.
 
-- **Pictures:** right-click a code › **Choose Picture**.
+- **Logos:** codes named after a known brand show its logo.
+- **Pictures:** right-click a code › **Choose Picture** to use your own instead.
 - **Lock:** ask for Touch ID before showing codes. It stays open for a minute after you use it.
 - **Backup:** save everything to one encrypted file. Restore it from the **+** menu.
 - **Shortcut:** swap <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd> for keys you like better.
@@ -53,9 +54,11 @@ Needs an Apple silicon Mac with macOS 26 or later, and Xcode 26 or later.
 ```bash
 git clone https://github.com/mtvlgnv/Dozelock.git
 cd Dozelock
-./build.sh install
+./build.sh --logos install
 open /Applications/Dozelock.app
 ```
+
+Leave out `--logos` for plain letters instead of brand logos.
 
 Without a Developer ID certificate, macOS may ask for keychain access again after each rebuild.
 
@@ -67,9 +70,13 @@ Swift and SwiftUI, no dependencies. `project.yml` makes the Xcode project, using
 | --- | --- |
 | `./build.sh` | Builds and signs `build/Dozelock.app` |
 | `./test.sh` | Checks code generation (RFC 6238), importing, scanning, storage and backups |
-| `./test-ui.sh` | Runs the real panel through a script. `./test-ui.sh --extras` covers the lock, pictures and backups |
+| `./test-ui.sh` | Runs the real panel through a script. `./test-ui.sh --extras` covers the lock, pictures and backups, and `./test-ui.sh --rest` checks that a closed panel does nothing |
+| `./build.sh --logos` | Builds it with brand logos next to your codes |
+| `python3 Tools/logos.py` | Collects the logos again |
 | `open -n build/Dozelock.app --args --demo` | Opens with made-up accounts |
 
 ---
 
 Not affiliated with Google. Google Authenticator is a trademark of Google LLC.
+
+Brand logos come from [Simple Icons](https://simpleicons.org). Some have [licenses of their own](https://github.com/simple-icons/simple-icons/blob/develop/data/simple-icons.json). They are trademarks of their owners, who don't endorse this app. Want yours taken out? [Open an issue](https://github.com/mtvlgnv/Dozelock/issues).
