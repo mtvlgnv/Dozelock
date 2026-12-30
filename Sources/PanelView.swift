@@ -225,7 +225,7 @@ private struct Chip: View {
         } else if model.screen == .scanning {
             Text("Scanning").transition(.blurReplace)
         } else if model.accounts.isEmpty {
-            Text("Latch").transition(.blurReplace)
+            Text("Dozelock").transition(.blurReplace)
         } else {
             Text("\(left)s")
                 .contentTransition(.numericText(countsDown: true))
@@ -552,7 +552,7 @@ private struct OptionsMenu: View {
             Section("Open anywhere with ⌃⌥K") {
                 Toggle("Open at Login", isOn: Binding(get: { atLogin }, set: setLogin))
             }
-            Button("Quit Latch") { NSApp.terminate(nil) }
+            Button("Quit Dozelock") { NSApp.terminate(nil) }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 14, weight: .semibold))

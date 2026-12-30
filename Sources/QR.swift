@@ -21,7 +21,7 @@ final class CameraScanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
         case denied, noCamera
         var errorDescription: String? {
             switch self {
-            case .denied: "Camera is off for Latch. Turn it on in System Settings › Privacy & Security › Camera."
+            case .denied: "Camera is off for Dozelock. Turn it on in System Settings › Privacy & Security › Camera."
             case .noCamera: "No camera found. Paste or choose an image of the QR code instead."
             }
         }

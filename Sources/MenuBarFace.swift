@@ -100,7 +100,7 @@ final class MenuBarFace {
 
     // MARK: Drawing
 
-    private static let chevron = NSImage(systemSymbolName: "chevron.up", accessibilityDescription: "Close Latch")!
+    private static let chevron = NSImage(systemSymbolName: "chevron.up", accessibilityDescription: "Close Dozelock")!
         .withSymbolConfiguration(.init(pointSize: 11, weight: .bold))!
 
     /// `unlocked` swings the shackle open, `squash` below 1 presses the padlock flat.

@@ -1,12 +1,12 @@
 <div align="center">
 
-# Latch
+# Dozelock
 
 **Your Google Authenticator codes, in the Mac menu bar.**
 
-<a href="docs/latch.mp4"><img src="docs/latch.webp" width="760" alt="Latch opening from the menu bar, finding a code and copying it"></a>
+<a href="docs/dozelock.mp4"><img src="docs/dozelock.webp" width="760" alt="Dozelock opening from the menu bar, finding a code and copying it"></a>
 
-[Watch in full quality](docs/latch.mp4)
+[Watch in full quality](docs/dozelock.mp4)
 
 </div>
 
@@ -14,14 +14,14 @@ Click the padlock or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd>, type a few 
 
 | Light | Dark |
 | :---: | :---: |
-| <img src="docs/light.png" width="360" alt="Latch in light mode"> | <img src="docs/dark.png" width="360" alt="Latch in dark mode"> |
+| <img src="docs/light.png" width="360" alt="Dozelock in light mode"> | <img src="docs/dark.png" width="360" alt="Dozelock in dark mode"> |
 
 ## Bring your codes over
 
-<img src="docs/welcome.png" width="300" align="right" alt="Latch's first screen, with a button to scan the QR code">
+<img src="docs/welcome.png" width="300" align="right" alt="Dozelock's first screen, with a button to scan the QR code">
 
 1. On your phone, open Google Authenticator › menu › **Transfer accounts** › **Export accounts**.
-2. In Latch, press **Scan the QR code** and hold your phone up to the camera.
+2. In Dozelock, press **Scan the QR code** and hold your phone up to the camera.
 
 You can also paste or choose a picture of a QR code, or paste a setup key. Your phone keeps its codes. Accounts you add there later need a new export.
 
@@ -33,17 +33,17 @@ You can also paste or choose a picture of a QR code, or paste a setup key. Your 
 - **In your keychain.** Secrets are stored only in the macOS login keychain.
 - **Careful with the clipboard.** Copied codes stay on this Mac and are cleared after 60 seconds.
 
-Anyone using your unlocked Mac can open Latch. There is no Touch ID lock or backup yet.
+Anyone using your unlocked Mac can open Dozelock. There is no Touch ID lock or backup yet.
 
 ## Install
 
 Needs an Apple silicon Mac with macOS 26 or later, and Xcode 26 or later.
 
 ```bash
-git clone https://github.com/mtvlgnv/Latch.git
-cd Latch
+git clone https://github.com/mtvlgnv/Dozelock.git
+cd Dozelock
 ./build.sh install
-open /Applications/Latch.app
+open /Applications/Dozelock.app
 ```
 
 Without a Developer ID certificate, macOS may ask for keychain access again after each rebuild.
@@ -54,10 +54,10 @@ Swift and SwiftUI, no dependencies and no Xcode project.
 
 | Command | What it does |
 | --- | --- |
-| `./build.sh` | Builds and signs `build/Latch.app` |
+| `./build.sh` | Builds and signs `build/Dozelock.app` |
 | `./test.sh` | Checks code generation (RFC 6238) and importing |
 | `./test-ui.sh` | Runs the real panel through a script |
-| `open -n build/Latch.app --args --demo` | Opens with made-up accounts |
+| `open -n build/Dozelock.app --args --demo` | Opens with made-up accounts |
 
 ---
 

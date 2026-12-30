@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts build/take.mov into docs/latch.mp4: title, camera moves, captions, end card.
+"""Cuts build/take.mov into docs/dozelock.mp4: title, camera moves, captions, end card.
 
 Needs ffmpeg, Pillow and numpy. Times are seconds after the clapper flash, as in build/take.txt.
 """
@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1920, 1080, 60
-TAKE, OUT = "build/take.mov", sys.argv[1] if len(sys.argv) > 1 else "docs/latch.mp4"
+TAKE, OUT = "build/take.mov", sys.argv[1] if len(sys.argv) > 1 else "docs/dozelock.mp4"
 mark = {}
 for line in open("build/take.txt"):
     word, *rest = line.split()
@@ -65,7 +65,7 @@ def paste(frame, layer, x, y, alpha):
     frame.paste(layer, (round(x), round(y)), layer)
 
 icon = Image.open("build/icon.png").convert("RGBA").resize((300, 300), Image.LANCZOS)
-name = text_layer(["Latch"], 132, 720, center=True)
+name = text_layer(["Dozelock"], 132, 720, center=True)
 tagline = text_layer(["Your 2FA codes, in the menu bar"], 52, 480, center=True)
 promise = text_layer(["No account. No network. No tracking."], 52, 480, center=True)
 captions = {s[5]: text_layer(s[5].split("\n"), 84) for s in SHOTS if s[5]}

@@ -404,7 +404,7 @@ final class Model {
         return true
     }
 
-    /// Made-up accounts for `Latch --demo`.
+    /// Made-up accounts for `Dozelock --demo`.
     static let samples: [Account] = [
         ("Google", "alex@example.com"), ("GitHub", "alex-dev"), ("Stripe", "alex@example.com"),
         ("Cloudflare", "alex@example.com"), ("Discord", "alex#0042"), ("Notion", "team@example.com"),

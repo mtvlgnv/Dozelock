@@ -11,6 +11,7 @@ enum Vault {
         }
     }
 
+    /// The app was first called Latch. This and the bundle id keep that name so saved accounts stay readable.
     /// Tests use their own item.
     static var service = "com.matveiloginov.latch"
 
@@ -37,7 +38,7 @@ enum Vault {
         if status == errSecItemNotFound {
             var item = base
             item[kSecValueData] = data
-            item[kSecAttrLabel] = "Latch accounts"
+            item[kSecAttrLabel] = "Dozelock accounts"
             status = SecItemAdd(item as CFDictionary, nil)
         }
         guard status == errSecSuccess else { throw Failure(status: status) }

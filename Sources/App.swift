@@ -72,18 +72,19 @@ final class PanelController {
         panel.isReleasedWhenClosed = false
         panel.animationBehavior = .none
         panel.acceptsMouseMovedEvents = true
-        panel.title = "Latch"
+        panel.title = "Dozelock"
         panel.contentView = host
 
         model.closePanel = { [weak self] in self?.close() }
+        // The app's first name. macOS remembers the icon's place in the menu bar under it.
         item.autosaveName = "Latch"
         if let button = item.button {
             face = MenuBarFace(button: button)
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseDown, .rightMouseDown])
-            button.setAccessibilityLabel("Latch")
-            button.toolTip = "Latch"
+            button.setAccessibilityLabel("Dozelock")
+            button.toolTip = "Dozelock"
         }
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main

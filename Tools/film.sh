@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SCREEN=$(ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | sed -n 's/.*\[\([0-9]*\)\] Capture screen 0.*/\1/p' || true)
-build/ui-test/Latch.app/Contents/MacOS/Latch --demo-film > build/take.txt & RUN=$!
+build/ui-test/Dozelock.app/Contents/MacOS/Dozelock --demo-film > build/take.txt & RUN=$!
 until grep -q ^region build/take.txt; do sleep 0.05; done
 IFS=, read -r X Y W H <<< "$(sed -n 's/^region //p' build/take.txt)"
 sleep 0.3
