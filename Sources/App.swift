@@ -7,16 +7,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: PanelController!
 
     func applicationDidFinishLaunching(_: Notification) {
-        NSApp.mainMenu = Self.editMenu()
         let demo = CommandLine.arguments.contains("--demo")
+        if !demo, let first = Self.earlierCopy() { return Self.handOver(to: first) }
+        NSApp.mainMenu = Self.editMenu()
         controller = PanelController(model: Model(demo: demo ? Model.samples : nil))
         HotKey.register { [controller] in controller?.toggle() }
         controller.openAtLaunch(always: demo)
     }
 
     func applicationShouldHandleReopen(_: NSApplication, hasVisibleWindows _: Bool) -> Bool {
-        controller.open()
+        controller?.open()
         return false
+    }
+
+    /// Another copy of the app that was already running, say one in Applications and this one on the Desktop.
+    private static func earlierCopy() -> NSRunningApplication? {
+        let me = NSRunningApplication.current
+        guard let id = Bundle.main.bundleIdentifier, let mine = me.launchDate else { return nil }
+        return NSRunningApplication.runningApplications(withBundleIdentifier: id).first {
+            guard $0 != me, !$0.isTerminated, let theirs = $0.launchDate else { return false }
+            return (theirs, $0.processIdentifier) < (mine, me.processIdentifier)
+        }
+    }
+
+    /// Opens that copy's panel and quits, so there is never a second padlock.
+    private static func handOver(to first: NSRunningApplication) {
+        guard let url = first.bundleURL else { return NSApp.terminate(nil) }
+        NSWorkspace.shared.openApplication(at: url, configuration: .init()) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 
     /// Never visible, but text fields need it for ⌘C, ⌘V, ⌘A and ⌘Z.
