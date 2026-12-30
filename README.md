@@ -1,0 +1,64 @@
+<div align="center">
+
+# Latch
+
+**Your Google Authenticator codes, in the Mac menu bar.**
+
+<a href="docs/latch.mp4"><img src="docs/latch.webp" width="760" alt="Latch opening from the menu bar, finding a code and copying it"></a>
+
+[Watch in full quality](docs/latch.mp4)
+
+</div>
+
+Click the padlock or press <kbd>⌃</kbd><kbd>⌥</kbd><kbd>K</kbd>, type a few letters, press <kbd>Return</kbd>. The code is on your clipboard.
+
+| Light | Dark |
+| :---: | :---: |
+| <img src="docs/light.png" width="360" alt="Latch in light mode"> | <img src="docs/dark.png" width="360" alt="Latch in dark mode"> |
+
+## Bring your codes over
+
+<img src="docs/welcome.png" width="300" align="right" alt="Latch's first screen, with a button to scan the QR code">
+
+1. On your phone, open Google Authenticator › menu › **Transfer accounts** › **Export accounts**.
+2. In Latch, press **Scan the QR code** and hold your phone up to the camera.
+
+You can also paste or choose a picture of a QR code, or paste a setup key. Your phone keeps its codes. Accounts you add there later need a new export.
+
+<br clear="right">
+
+## Private by design
+
+- **Offline.** The app is sandboxed without network access, so macOS itself stops it from going online.
+- **In your keychain.** Secrets are stored only in the macOS login keychain.
+- **Careful with the clipboard.** Copied codes stay on this Mac and are cleared after 60 seconds.
+
+Anyone using your unlocked Mac can open Latch. There is no Touch ID lock or backup yet.
+
+## Install
+
+Needs an Apple silicon Mac with macOS 26 or later, and Xcode 26 or later.
+
+```bash
+git clone https://github.com/mtvlgnv/Latch.git
+cd Latch
+./build.sh install
+open /Applications/Latch.app
+```
+
+Without a Developer ID certificate, macOS may ask for keychain access again after each rebuild.
+
+## Develop
+
+Swift and SwiftUI, no dependencies and no Xcode project.
+
+| Command | What it does |
+| --- | --- |
+| `./build.sh` | Builds and signs `build/Latch.app` |
+| `./test.sh` | Checks code generation (RFC 6238) and importing |
+| `./test-ui.sh` | Runs the real panel through a script |
+| `open -n build/Latch.app --args --demo` | Opens with made-up accounts |
+
+---
+
+Not affiliated with Google. Google Authenticator is a trademark of Google LLC.
