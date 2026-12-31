@@ -37,6 +37,11 @@ let six = Account(issuer: "", name: "", secret: Data(seed.utf8))
 check("30 s left at the start of a window", six.secondsLeft(at: Date(timeIntervalSince1970: 60)) == 30)
 check("1 s left at the end of a window", six.secondsLeft(at: Date(timeIntervalSince1970: 89.9)) == 1)
 
+print("Lucky codes")
+for code in ["777777", "000000", "012345", "456789", "543210", "481481", "777222", "121212", "77777777", "12345678", "48214821"] { check(code, isLucky(code)) }
+for code in ["123456".replacing("6", with: "7"), "135791", "777778", "901234", "481184", "123", "20304050"] { check("not \(code)", !isLucky(code)) }
+check("about 1 in 840", (0..<1_000_000).count { isLucky(String(repeating: "0", count: 6 - String($0).count) + String($0)) } == 1190)
+
 print("otpauth links")
 let one = try Importer.parse("otpauth://totp/ACME%20Co:jo@example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=ACME%20Co&digits=8&period=60&algorithm=SHA256").accounts[0]
 check("fields", one.issuer == "ACME Co" && one.name == "jo@example.com" && one.digits == 8 && one.period == 60 && one.algorithm == .sha256, "\(one)")

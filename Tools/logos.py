@@ -1,5 +1,5 @@
-"""Collects brand logos into Logos/logos.json, which ./build.sh --logos shows next to your codes.
-They come from Simple Icons. The brands belong to their owners. The Store configuration leaves them out."""
+"""Collects brand logos into Logos/logos.json, which the Store configuration and ./build.sh --logos show next
+to your codes. They come from Simple Icons. The brands belong to their owners."""
 import concurrent.futures, io, json, os, re, tarfile, unicodedata, urllib.request
 
 # Newest first. Older versions still have brands that later ones dropped.

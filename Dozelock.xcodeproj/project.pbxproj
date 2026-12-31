@@ -17,6 +17,7 @@
 		8498A5FEA3C2B27769095978 /* Mascot.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C1DF8582ECFE640619694C /* Mascot.swift */; };
 		8CA9700D3A285348D7421BE7 /* Logos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6838A169CCEAE4C0923996F0 /* Logos.swift */; };
 		9A9FBB91DDDC42935BE11714 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29B4650E5BE999D7B948757 /* Model.swift */; };
+		9E48A9A98716AE9587E822A1 /* logos.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B245D787853040FE99E3FE1 /* logos.json */; };
 		A6D63E749646CAE539F3DD3C /* QR.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */; };
 		A880D817592F754FDBE1211E /* HotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E60DFAF65C9C2E1C8C466B08 /* HotKey.swift */; };
 		CD7035F0269FE1083A5384A9 /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08B60F30DEEA6E0824AC4B83 /* Screens.swift */; };
@@ -34,6 +35,7 @@
 		6C3EB0DFEE8F2D20A3AE50E3 /* Pictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pictures.swift; sourceTree = "<group>"; };
 		6E3F8FDADA0449F1AD95E2B5 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		71FB3CA68A6D3052400CBA80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9B245D787853040FE99E3FE1 /* logos.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = logos.json; sourceTree = "<group>"; };
 		A29B4650E5BE999D7B948757 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
 		A2BC746FDAAEFF9A31A7BD7B /* Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Main.swift; sourceTree = "<group>"; };
 		A6EB28CE2B5E4FAA2F19D0B0 /* QR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QR.swift; sourceTree = "<group>"; };
@@ -46,6 +48,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		194F6CEB2456F9E1F8D43107 /* Logos */ = {
+			isa = PBXGroup;
+			children = (
+				9B245D787853040FE99E3FE1 /* logos.json */,
+			);
+			path = Logos;
+			sourceTree = "<group>";
+		};
 		3F545D756D2BB55C9D6BD0D3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -80,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				71FB3CA68A6D3052400CBA80 /* Assets.xcassets */,
+				194F6CEB2456F9E1F8D43107 /* Logos */,
 				B241B4E30E81743A259F2971 /* Sources */,
 				3F545D756D2BB55C9D6BD0D3 /* Products */,
 			);
@@ -142,6 +153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4540701BFD11F24ED498B851 /* Assets.xcassets in Resources */,
+				9E48A9A98716AE9587E822A1 /* logos.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -240,7 +252,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -249,7 +261,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
 				PRODUCT_NAME = Dozelock;
 				SDKROOT = macosx;
@@ -330,16 +342,17 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = logos.json;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
 				PRODUCT_NAME = Dozelock;
 				SDKROOT = macosx;
@@ -414,16 +427,17 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				EXCLUDED_SOURCE_FILE_NAMES = logos.json;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.matveiloginov.dozelock;
 				PRODUCT_NAME = Dozelock;
 				SDKROOT = macosx;

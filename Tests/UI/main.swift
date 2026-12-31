@@ -648,7 +648,7 @@ Task { @MainActor in
     if let at = CommandLine.arguments.firstIndex(of: "--rest") {
         // Whatever was going on when the panel closed, nothing may keep running afterwards.
         let how = CommandLine.arguments[at + 1]
-        let model = Model(demo: Model.samples), controller = quietController(model)
+        let model = how == "party" ? luckyModel([luckyAccounts[0]]) : Model(demo: Model.samples), controller = quietController(model)
         await wait(0.4)
         if how == "never" { let used = await cpu(4); check(String(format: "at rest before it is ever opened (%.1f%%)", used), used < 1.5); exit(failures == 0 ? 0 : 1) }
         controller.open(takingKeyboard: false); await wait(1.2)
@@ -659,6 +659,9 @@ Task { @MainActor in
             let shift = 26 - Date.now.timeIntervalSince1970.truncatingRemainder(dividingBy: 30)
             model.clock = { .now + shift }; model.lastActivity = model.clock(); await wait(2.2)
             check("the padlock is trembling when it closes (\(model.secondsLeft ?? -1) s left)", model.mood == .alarmed)
+        case "party":
+            jump(model, to: -1); await wait(1.8)
+            check("the party is on when it closes", model.isPartying)
         case "renaming": model.renaming = model.accounts[1].id; await wait(0.6)
         case "typing": model.query = "zzz"; await wait(0.6)
         case "locked": model.screen = .locked; await wait(1)
@@ -688,8 +691,26 @@ Task { @MainActor in
         print(failures == 0 ? "All passed" : "\(failures) FAILED")
         exit(failures == 0 ? 0 : 1)
     }
+    if CommandLine.arguments.contains("--treats") {
+        await treats()
+        print(failures == 0 ? "All passed" : "\(failures) FAILED")
+        exit(failures == 0 ? 0 : 1)
+    }
+    if CommandLine.arguments.contains("--party-film") {
+        await partyFilm(dark: CommandLine.arguments.contains("--dark"))
+        exit(0)
+    }
+    if CommandLine.arguments.contains("--drag") {
+        await dragging()
+        print(failures == 0 ? "All passed" : "\(failures) FAILED")
+        exit(failures == 0 ? 0 : 1)
+    }
     if CommandLine.arguments.contains("--screens") {
         await screens(dark: CommandLine.arguments.contains("--dark"))
+        exit(0)
+    }
+    if CommandLine.arguments.contains("--store") {
+        await storePictures()
         exit(0)
     }
     if CommandLine.arguments.contains("--shots") {

@@ -9,8 +9,8 @@ extension Color {
 /// A small brass padlock with a life of its own. A mood is how it looks for a while,
 /// a move is something it does once.
 struct Mascot: View {
-    enum Mood { case calm, happy, puzzled, alarmed, sleepy }
-    enum Move { case arrive, hop, shake, poke, nod, perk }
+    enum Mood { case calm, happy, puzzled, alarmed, sleepy, party }
+    enum Move { case arrive, hop, shake, poke, nod, perk, party }
     struct Beat: Equatable { var move: Move; var count: Int }
 
     var mood: Mood = .calm
@@ -43,6 +43,7 @@ struct Mascot: View {
     var body: some View {
         ZStack {
             if burst > 0 { Burst().id(burst) }
+            if mood == .party, isAwake, !reduceMotion { Confetti() }
             lock
                 .scaleEffect(x: pose.width * (breathIn ? 0.985 : 1), y: pose.height * (breathIn ? 1.03 : 1), anchor: .bottom)
                 .rotationEffect(.degrees(pose.tilt + (reduceMotion ? 0 : look.width * 4)), anchor: .bottom)
@@ -56,6 +57,8 @@ struct Mascot: View {
         .accessibilityHidden(true)
     }
 
+    private var isSmiling: Bool { mood == .happy || mood == .party }
+
     // MARK: Drawing
 
     private var lock: some View {
@@ -68,6 +71,15 @@ struct Mascot: View {
                 .offset(y: mood == .happy ? -15 : -11)
                 .offset(y: -pose.lid)
                 .animation(.spring(duration: 0.5, bounce: 0.65), value: pose.lid)
+
+            if mood == .party {
+                PartyHat()
+                    .offset(y: -pose.lid)
+                    .animation(.spring(duration: 0.5, bounce: 0.65), value: pose.lid)
+                    .rotationEffect(.degrees(9), anchor: .bottom)
+                    .offset(x: 2, y: -21)
+                    .transition(.scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
+            }
 
             RoundedRectangle(cornerRadius: 11.5, style: .continuous)
                 .fill(LinearGradient(colors: [.brass, .brassDeep], startPoint: .top, endPoint: .bottom)
@@ -88,7 +100,7 @@ struct Mascot: View {
                 }
             }
             .blur(radius: 0.6)
-            .opacity(mood == .happy ? 0.6 : 0)
+            .opacity(isSmiling ? 0.6 : 0)
             .offset(y: 5)
             HStack(spacing: 6) {
                 eye(raised: mood == .puzzled)
@@ -99,7 +111,7 @@ struct Mascot: View {
     }
 
     @ViewBuilder private func eye(raised: Bool) -> some View {
-        if mood == .happy {
+        if isSmiling {
             Smile()
                 .stroke(Color.onBrass, style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
                 .frame(width: 8, height: 5)
@@ -157,6 +169,14 @@ struct Mascot: View {
         case .shake:
             for side in [1.0, -1, 0.7, -0.5] {
                 try await go(Pose(x: 5 * side, tilt: 5 * side), .easeInOut(duration: 0.075), for: 0.075)
+            }
+            try await go(Pose(), settle)
+        case .party:
+            // A little dance, side to side.
+            for side in [-1.0, 1, -1, 1] {
+                try await go(Pose(width: 1.12, height: 0.86, tilt: 4 * side, lid: -1), .easeOut(duration: 0.08), for: 0.08)
+                try await go(Pose(x: 4 * side, y: -4, width: 0.96, height: 1.04, tilt: 13 * side), .easeOut(duration: 0.17), for: 0.18)
+                try await go(Pose(x: 3 * side, tilt: 8 * side), .easeIn(duration: 0.1), for: 0.1)
             }
             try await go(Pose(), settle)
         case .poke:
@@ -233,6 +253,79 @@ private struct Burst: View {
         }
         .onAppear { withAnimation(.easeOut(duration: 0.8)) { out = true } }
         .allowsHitTesting(false)
+    }
+}
+
+/// Paper bits thrown up from behind the padlock, falling back down.
+private struct Confetti: View {
+    @State private var start = Date.now
+    private static let colors: [Color] = [.brass, Color(red: 1, green: 0.42, blue: 0.36), Color(red: 0.27, green: 0.72, blue: 0.62),
+                                          Color(red: 0.36, green: 0.56, blue: 0.96), Color(red: 0.72, green: 0.48, blue: 0.93)]
+    private static let size = CGSize(width: 300, height: 190)
+
+    var body: some View {
+        TimelineView(.animation) { time in
+            let age = time.date.timeIntervalSince(start)
+            Canvas { canvas, size in
+                // Two pops, the second one smaller.
+                for (pop, count) in [(0.0, 34), (0.62, 20)] where age > pop {
+                    for i in 0..<count { draw(i, age - pop, first: pop == 0, in: size, on: canvas) }
+                }
+            }
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .allowsHitTesting(false)
+    }
+
+    private func draw(_ i: Int, _ t: Double, first: Bool, in size: CGSize, on canvas: GraphicsContext) {
+        // The same scatter every time, without a pattern you could see.
+        func chance(_ salt: Double) -> Double { let x = sin(Double(i) * 12.9898 + salt * 78.233 + (first ? 0 : 5)) * 43758.5453; return x - x.rounded(.down) }
+        let life = 1.3 + 0.7 * chance(1)
+        guard t < life else { return }
+        let side = i.isMultiple(of: 2) ? 1.0 : -1
+        // Air slows the sideways flight, so the bits end up fluttering down.
+        let x = side * (40 + 150 * chance(2)) * (1 - exp(-2.4 * t)) * (first ? 1 : 0.8) + 3 * sin(t * 9 + 6 * chance(3))
+        let y = -(70 + 110 * chance(4)) * (1 - exp(-3.2 * t)) * 0.42 + 62 * t * t * (0.6 + 0.5 * chance(5))
+        var bit = canvas
+        bit.translateBy(x: size.width / 2 + x, y: size.height / 2 + y)
+        bit.rotate(by: .radians(6.3 * chance(6) + t * (4 + 6 * chance(7)) * side))
+        // Turning over as it falls.
+        bit.scaleBy(x: 1, y: 0.25 + 0.75 * abs(cos(t * (5 + 5 * chance(8)) + 6 * chance(9))))
+        bit.opacity = min(1, (life - t) / 0.45)
+        let box = CGRect(x: -2.6, y: -1.9, width: 5.2 + 1.6 * chance(10), height: 3.8)
+        bit.fill(i.isMultiple(of: 3) ? Path(ellipseIn: box) : Path(box), with: .color(Self.colors[i % Self.colors.count]))
+    }
+}
+
+/// Only comes out for lucky codes.
+private struct PartyHat: View {
+    var body: some View {
+        ZStack(alignment: .top) {
+            Cone()
+                .fill(LinearGradient(colors: [Color(red: 0.45, green: 0.62, blue: 1), Color(red: 0.30, green: 0.42, blue: 0.90)], startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    VStack(spacing: 2.2) {
+                        ForEach(0..<3, id: \.self) { _ in Rectangle().fill(.white.opacity(0.9)).frame(height: 1.5) }
+                    }
+                    .rotationEffect(.degrees(-14))
+                    .offset(y: 2)
+                    .mask { Cone() }
+                }
+                .frame(width: 14, height: 14)
+            Circle().fill(Color(red: 1, green: 0.42, blue: 0.36)).frame(width: 5, height: 5).offset(y: -2)
+        }
+        .frame(width: 14, height: 14)
+    }
+}
+
+private struct Cone: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.midX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - 1.5))
+        p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - 1.5), control: CGPoint(x: r.midX, y: r.maxY + 1.5))
+        p.closeSubpath()
+        return p
     }
 }
 

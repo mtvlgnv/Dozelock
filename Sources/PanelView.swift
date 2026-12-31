@@ -200,7 +200,7 @@ private struct Chip: View {
         let period = account?.period ?? 30
         let left = account?.secondsLeft(at: model.now) ?? period
         let urgent = account != nil && left <= 5 && model.screen == .codes
-        return label(left: left)
+        return label(left: left, lucky: model.isPartying && !urgent)
             .font(.system(size: 13, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .foregroundStyle(urgent && model.copied == nil ? AnyShapeStyle.error : AnyShapeStyle(.primary))
@@ -223,19 +223,22 @@ private struct Chip: View {
             .scaleEffect(model.copied != nil ? 1.08 : urgent && !left.isMultiple(of: 2) ? 1.07 : 1)
             .animation(.spring(duration: 0.4, bounce: 0.5), value: left)
             .animation(.spring(duration: 0.4, bounce: 0.5), value: model.copied)
+            .animation(.spring(duration: 0.4, bounce: 0.5), value: model.isPartying)
     }
 
     private static let words: [Model.Screen: String] = [
         .scanning: "Scanning", .locked: "Locked", .moving: "Dozelock", .shortcut: "Shortcut", .backup: "Backup", .restore: "Restore",
     ]
 
-    @ViewBuilder private func label(left: Int) -> some View {
+    @ViewBuilder private func label(left: Int, lucky: Bool) -> some View {
         if model.copied != nil {
-            Text("Copied").transition(.blurReplace)
+            Text(model.wasDropped ? "Dropped" : "Copied").transition(.blurReplace)
         } else if let word = Self.words[model.screen] {
             Text(word).transition(.blurReplace)
         } else if model.accounts.isEmpty {
             Text("Dozelock").transition(.blurReplace)
+        } else if lucky {
+            Text("Lucky!").transition(.blurReplace)
         } else {
             Text("\(left)s")
                 .contentTransition(.numericText(countsDown: true))
@@ -345,6 +348,8 @@ private struct Row: View {
             } else {
                 Button { model.copy(account) } label: { content }
                     .buttonStyle(RowPress())
+                    .draggable(account.code(at: model.clock())) { Loose(code: account.code(at: model.now)) }
+                    .onDragSessionUpdated { model.drag(account, $0.phase) }
                     .accessibilityLabel("Copy code for \(account.title) \(account.subtitle)")
             }
         }
@@ -374,7 +379,7 @@ private struct Row: View {
     }
 
     private var content: some View {
-        let code = account.code(at: model.now)
+        let code = account.code(at: model.now), lucky = isLucky(code)
         return HStack(spacing: 10) {
             Badge(title: account.title, picture: model.pictures[account.id], logo: model.logos[account.title])
             VStack(alignment: .leading, spacing: 1) {
@@ -392,7 +397,15 @@ private struct Row: View {
                 .contentTransition(.numericText())
                 .animation(.spring(duration: 0.45, bounce: 0.2), value: code)
                 .fixedSize()
-                .scaleEffect(isCopied ? 1.1 : 1, anchor: .trailing)
+                .background {
+                    if lucky {
+                        Capsule().fill(Color.brass.opacity(0.42)).padding(.horizontal, -8).padding(.vertical, -3)
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    }
+                }
+                .animation(.spring(duration: 0.4, bounce: 0.5), value: lucky)
+                .scaleEffect(isCopied || lucky && model.isPartying ? 1.1 : 1, anchor: .trailing)
+                .animation(.spring(duration: 0.4, bounce: 0.55), value: model.isPartying)
                 .animation(.spring(duration: 0.4, bounce: 0.55), value: isCopied)
         }
         .contentShape(.rect)
@@ -411,6 +424,21 @@ private struct Row: View {
         }
         .controlSize(.small)
         .buttonBorderShape(.capsule)
+    }
+}
+
+/// What a code looks like while it is being dragged.
+private struct Loose: View {
+    var code: String
+
+    var body: some View {
+        Text(spaced(code))
+            .font(.system(size: 17, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(Color.onBrass)
+            .padding(.horizontal, 14)
+            .frame(height: 34)
+            .background(LinearGradient(colors: [.brass, .brassDeep], startPoint: .top, endPoint: .bottom), in: .capsule)
     }
 }
 

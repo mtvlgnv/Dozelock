@@ -20,12 +20,14 @@ targets:
     sources:
       - Sources
       - Assets.xcassets
+      - path: Logos/logos.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.matveiloginov.dozelock
         PRODUCT_NAME: Dozelock
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "4"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -36,7 +38,11 @@ targets:
         CODE_SIGN_STYLE: Manual
         CODE_SIGN_IDENTITY: "-"
       configs:
+        # Your own builds only get the brand logos with ./build.sh --logos.
+        Debug:
+          EXCLUDED_SOURCE_FILE_NAMES: logos.json
         Release:
+          EXCLUDED_SOURCE_FILE_NAMES: logos.json
           CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
         Store:
           CODE_SIGN_ENTITLEMENTS: Dozelock-Store.entitlements

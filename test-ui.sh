@@ -11,7 +11,7 @@ sed -e 's/$(PRODUCT_BUNDLE_IDENTIFIER)/com.matveiloginov.dozelock.test/' -e 's/$
   -e 's/$(MACOSX_DEPLOYMENT_TARGET)/26.0/' Info.plist > "$APP/Contents/Info.plist"
 SOURCES=()
 for f in Sources/*.swift; do [ "$f" = Sources/Main.swift ] || SOURCES+=("$f"); done
-xcrun --sdk macosx swiftc -swift-version 5 -target arm64-apple-macos26.0 "${SOURCES[@]}" Tests/UI/main.swift -o "$APP/Contents/MacOS/Dozelock"
+xcrun --sdk macosx swiftc -swift-version 5 -target arm64-apple-macos26.0 "${SOURCES[@]}" Tests/UI/*.swift -o "$APP/Contents/MacOS/Dozelock"
 # DOZELOCK_LOGOS=1 shows brand logos, like ./build.sh --logos.
 rm -rf "$APP/Contents/Resources"
 if [ -n "${DOZELOCK_LOGOS:-}" ]; then mkdir "$APP/Contents/Resources"; cp Logos/logos.json "$APP/Contents/Resources/"; fi
@@ -19,7 +19,7 @@ codesign --force --options runtime --timestamp=none --entitlements Dozelock.enti
 # --rest checks that nothing keeps running once the panel is closed, whatever was going on.
 if [ "$*" = --rest ]; then
   bad=0
-  for group in "never quickly drowsy alarmed" "renaming typing locked shortcut" "backup moving twice"; do
+  for group in "never quickly drowsy alarmed" "renaming typing locked shortcut" "backup moving twice party"; do
     runs=()
     for how in $group; do "$APP/Contents/MacOS/Dozelock" --rest "$how" & runs+=($!); done
     for run in "${runs[@]}"; do wait "$run" || bad=1; done

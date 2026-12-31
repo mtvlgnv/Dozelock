@@ -60,6 +60,17 @@ func spaced(_ code: String) -> String {
     return code[..<half] + " " + code[half...]
 }
 
+/// Whether a code is a treat to look at, like 777777, 012345, 481 481, 777 222 or 121212. About 1 in 840 is.
+func isLucky(_ code: String) -> Bool {
+    let digits = code.compactMap(\.wholeNumberValue)
+    guard digits.count >= 6 else { return false }
+    let steps = Set(zip(digits, digits.dropFirst()).map { $1 - $0 })
+    if steps.count == 1, abs(steps.first!) <= 1 { return true }
+    let left = Array(digits[..<(digits.count / 2)]), right = Array(digits[(digits.count / 2)...])
+    if left == right || (Set(left).count == 1 && Set(right).count == 1) { return true }
+    return digits.indices.dropFirst(2).allSatisfy { digits[$0] == digits[$0 - 2] }
+}
+
 // MARK: - Base32
 
 enum Base32 {

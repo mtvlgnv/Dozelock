@@ -47,6 +47,15 @@ final class Model {
     private var ticker: Task<Void, Never>?
     /// Rises after an import so the padlock can celebrate.
     var cheering = false
+    /// A lucky code has just come up.
+    private(set) var isPartying = false
+    private var partyTask: Task<Void, Never>?
+    /// The last period each account had its party in, so a code only ever gets one.
+    private var celebrated: [Account.ID: Int] = [:]
+    /// A code is on its way out of the list.
+    private(set) var isDragging = false
+    /// The code went out by dragging, not over the clipboard.
+    private(set) var wasDropped = false
     var scanHint = Model.firstHint
     var scanner: CameraScanner?
     /// True while a file dialog is up, so the panel stays put.
@@ -82,7 +91,6 @@ final class Model {
     /// Set when the accounts are still where an earlier version kept them, and macOS wants to ask first.
     private var needsMove = false
     private var noticeTask: Task<Void, Never>?
-    private var clipboardTask: Task<Void, Never>?
     private var copyTask: Task<Void, Never>?
     private var ignoreHoverUntil = Date.distantPast
     private var seenPayloads: Set<String> = []
@@ -121,7 +129,9 @@ final class Model {
     var selected: Account? { matches.first { $0.id == selection } ?? matches.first }
 
     var mood: Mascot.Mood {
-        if copied != nil || cheering { return .happy }
+        if copied != nil { return .happy }
+        if isPartying { return .party }
+        if cheering { return .happy }
         if notice?.isError == true || (!query.isEmpty && matches.isEmpty) { return .puzzled }
         if isDrowsy || (screen == .locked && !isWaiting) { return .sleepy }
         if let secondsLeft, secondsLeft <= 5, screen == .codes { return .alarmed }
@@ -132,7 +142,7 @@ final class Model {
     var isReady: Bool { screen != .locked && screen != .moving }
 
     /// While something is half done, clicks elsewhere shouldn't throw it away.
-    var isBusy: Bool { holdOpen || [.scanning, .backup, .restore].contains(screen) }
+    var isBusy: Bool { holdOpen || isDragging || [.scanning, .backup, .restore].contains(screen) }
 
     /// For the selected code. Keeps counting when a search finds nothing.
     var secondsLeft: Int? { (selected ?? accounts.first)?.secondsLeft(at: now) }
@@ -179,6 +189,8 @@ final class Model {
         }
         query = ""
         copied = nil
+        isDragging = false
+        endParty()
         renaming = nil
         deleting = nil
         backupFile = nil
@@ -191,6 +203,8 @@ final class Model {
         settling?.cancel()
         stopScanning()
         endChoosingShortcut()
+        endParty()
+        isDragging = false
         backupFile = nil
         if isWaiting { doorman.giveUp() }
         // Coming straight back for another code shouldn't mean unlocking again.
@@ -222,11 +236,38 @@ final class Model {
     func tick(_ date: Date = .now) {
         let before = secondsLeft ?? 0
         now = date
-        if let secondsLeft, secondsLeft > before, copied == nil, !isDrowsy { play(.nod) }
+        if !celebrateLuck(), let secondsLeft, secondsLeft > before, copied == nil, !isDrowsy { play(.nod) }
         if !isDrowsy, date.timeIntervalSince(lastActivity) > 20, screen == .codes {
             withAnimation(.easeInOut(duration: 0.8)) { isDrowsy = true }
         }
         if isLockOn, isReady, !isBusy, date.timeIntervalSince(lastActivity) > 120 { lockNow() }
+    }
+
+    // MARK: Lucky codes
+
+    /// Throws a party if a lucky code has come up. It is no sign of life, so it never keeps the codes unlocked.
+    private func celebrateLuck() -> Bool {
+        guard screen == .codes, settled, copied == nil, renaming == nil, deleting == nil, notice?.isError != true else { return false }
+        func period(_ account: Account) -> Int { Int(now.timeIntervalSince1970) / account.period }
+        // Too late in the last seconds: the countdown matters more then.
+        let lucky = matches.filter { $0.secondsLeft(at: now) > 5 && celebrated[$0.id] != period($0) && isLucky($0.code(at: now)) }
+        guard !lucky.isEmpty else { return false }
+        for account in lucky { celebrated[account.id] = period(account) }
+        // Set plainly, and animated by the views. Starting an animation here would redraw them halfway through
+        // this change, and they'd miss the party until the next second.
+        play(.party)
+        isPartying = true
+        partyTask?.cancel()
+        partyTask = Task {
+            try? await Task.sleep(for: .seconds(2.8))
+            if !Task.isCancelled { isPartying = false }
+        }
+        return true
+    }
+
+    private func endParty() {
+        partyTask?.cancel()
+        isPartying = false
     }
 
     // MARK: Selection
@@ -258,17 +299,48 @@ final class Model {
         item.setString("", forType: .init("org.nspasteboard.ConcealedType"))
         board.writeObjects([item])
 
+        forget(board)
+        wave(off: account.id, dropped: false)
+    }
+
+    /// Wipes a pasteboard after a minute, unless something else is on it by then.
+    private func forget(_ board: NSPasteboard) {
         let change = board.changeCount
-        clipboardTask?.cancel()
-        clipboardTask = Task {
+        Task {
             try? await Task.sleep(for: .seconds(60))
-            if !Task.isCancelled, board.changeCount == change { board.clearContents() }
+            if board.changeCount == change { board.clearContents() }
         }
-        withAnimation(.spring(duration: 0.35, bounce: 0.4)) { copied = account.id }
+    }
+
+    /// The code is out, so the panel has done its job.
+    private func wave(off id: Account.ID, dropped: Bool) {
+        wasDropped = dropped
+        withAnimation(.spring(duration: 0.35, bounce: 0.4)) { copied = id }
         play(.hop)
         copyTask = Task {
             try? await Task.sleep(for: .milliseconds(850))
             if !Task.isCancelled { closePanel() }
+        }
+    }
+
+    // MARK: Dragging
+
+    /// A code pulled out of the list travels on the drag's own pasteboard. The clipboard is left alone.
+    func drag(_ account: Account, _ phase: DragSession.Phase) {
+        switch phase {
+        case .initial, .active:
+            guard !isDragging else { return }
+            isDragging = true
+            selection = account.id
+            stir()
+            play(.perk)
+        case .ended(let operation):
+            guard isDragging else { return }
+            isDragging = false
+            stir()
+            forget(NSPasteboard(name: .drag))
+            if operation != .cancel, operation != .forbidden, copied == nil { wave(off: account.id, dropped: true) }
+        default: break
         }
     }
 
