@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can you trust Dozelock with your codes?</title>
+<meta name="description" content="What Dozelock can reach on your Mac, how to check it yourself, and what it can’t protect you from.">
+<link rel="canonical" href="https://mtvlgnv.github.io/Dozelock/trust/">
+<link rel="icon" href="../icon.png">
+<meta property="og:title" content="Can you trust Dozelock with your codes?">
+<meta property="og:description" content="What Dozelock can reach on your Mac, how to check it yourself, and what it can’t protect you from.">
+<meta property="og:url" content="https://mtvlgnv.github.io/Dozelock/trust/">
+<meta property="og:image" content="https://mtvlgnv.github.io/Dozelock/icon.png">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<header><a href="../"><img src="../icon.png" width="32" height="32" alt="">Dozelock</a><nav><a href="../trust/">Trust</a><a href="https://github.com/mtvlgnv/Dozelock">GitHub</a></nav></header>
+<main>
+<h1>Can you trust Dozelock with your codes?</h1>
+<p class="lead">A two-factor app holds keys to your accounts, so don’t take anyone’s word for it. Here is what Dozelock can reach, how to check, and where its protection ends.</p>
+<h2>What it can reach</h2>
+<div class="wide"><table>
+<tr><th>The internet</th><td>No. The app has no network permission, so macOS blocks its connections.</td></tr>
+<tr><th>Your camera</th><td>Only while you scan a QR code, and only if you allow it.</td></tr>
+<tr><th>Your files</th><td>Only the ones you pick, such as a picture or a backup.</td></tr>
+<tr><th>Your screen, keyboard and other apps</th><td>No. It never asks for that.</td></tr>
+</table></div>
+<p>Help and Privacy Policy in its menu open a GitHub page in your browser when you click them. Your codes aren’t part of that.</p>
+<h2>Check it yourself</h2>
+<p>Open Terminal and ask macOS what the app is allowed to do:</p>
+<pre><code>codesign -d --entitlements - /Applications/Dozelock.app</code></pre>
+<p>You’ll see three entries: <code>app-sandbox</code>, <code>device.camera</code> and <code>files.user-selected.read-write</code>. A sandboxed app that can connect to the internet also lists <code>network.client</code>. Dozelock doesn’t.</p>
+<p>Then ask whether Apple has checked this copy:</p>
+<pre><code>spctl -a -vv /Applications/Dozelock.app</code></pre>
+<p>The download from GitHub answers <code>accepted</code> and <code>Notarized Developer ID</code>. That means Apple scanned it for known malware and nobody has changed it since. It isn’t a full review.</p>
+<p>You can also <a href="https://github.com/mtvlgnv/Dozelock">read the source code</a>, or build the app from it. It uses only what comes with macOS, with no code from anyone else.</p>
+<h2>Where your codes are kept</h2>
+<ul>
+<li><strong>In your Mac’s keychain,</strong> where macOS keeps passwords. They aren’t synced to iCloud or anywhere else.</li>
+<li><strong>Not on a server.</strong> There is no Dozelock account, so there’s nothing to break into.</li>
+<li><strong>On the clipboard for a minute,</strong> when you copy one. It stays on this Mac, and clipboard managers are asked to skip it.</li>
+<li><strong>In a backup, if you make one.</strong> It’s sealed with AES-256, with a key made from your password. If you forget the password, nobody can open it.</li>
+</ul>
+<h2>What it can’t protect you from</h2>
+<ul>
+<li><strong>Someone using your unlocked Mac.</strong> Turn on the lock in the <strong>⋯</strong> menu, and Dozelock asks for Touch ID first.</li>
+<li><strong>Malware already running on your Mac.</strong> No app can promise to hide from that.</li>
+<li><strong>Fake websites.</strong> If you type a code into one, the thief can use it. Use a passkey where a site offers one.</li>
+<li><strong>Losing both factors at once.</strong> If your passwords are on the same Mac, codes on your phone alone keep the two further apart. Dozelock trades some of that for convenience.</li>
+</ul>
+<h2>Who makes it</h2>
+<ul>
+<li>Dozelock is made by one independent developer, not a company.</li>
+<li>No outside security firm has audited it.</li>
+<li>The code is public to read, but it has no open-source licence yet.</li>
+</ul>
+<p>So keep your codes on your phone too. If Dozelock vanished tomorrow, you’d still be able to sign in.</p>
+<p>Found a problem? <a href="https://github.com/mtvlgnv/Dozelock/issues">Report it on GitHub</a>. Never post a QR code or setup key there. The <a href="https://github.com/mtvlgnv/Dozelock/blob/main/PRIVACY.md">privacy policy</a> has the rest.</p>
+<p class="small">Checked against Dozelock 1.1 on 31 December 2026.</p>
+</main>
+<footer><a href="https://github.com/mtvlgnv/Dozelock/blob/main/PRIVACY.md">Privacy policy</a><a href="https://github.com/mtvlgnv/Dozelock/issues">Help</a></footer>
+</body>
+</html>
